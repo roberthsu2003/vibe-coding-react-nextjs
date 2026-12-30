@@ -137,7 +137,7 @@ Each project directory structure varies; check the individual `package.json` or 
 ### Running a Single Vite Dev Server
 
 ```bash
-cd 05-React核心概念/examples
+cd 課程教材/03-Vite與React/延伸實作/05-React核心概念/examples
 npm run dev
 # Dev server at http://localhost:5173
 ```

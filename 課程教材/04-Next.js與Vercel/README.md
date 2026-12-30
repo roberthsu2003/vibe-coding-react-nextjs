@@ -8,7 +8,7 @@
 
 **單獨執行完成版**　在 product-next 執行 `npm install` 和 `npm run dev`。停止開發後用 `npm run build`、`npm start` 驗收。
 
-**延伸對照**　[07-Next.js](../../07-Next.js/主題.md) · [範例6-部署至Vercel](../../07-Next.js/範例6-部署至Vercel.md)。舊講義的檔名與起點各自獨立。
+**延伸對照**　[認識 Vercel](延伸實作/00-Vercel簡介/README.md) · [07-Next.js](延伸實作/07-Next.js/主題.md) · [範例6-部署至Vercel](延伸實作/07-Next.js/範例6-部署至Vercel.md)。延伸實作使用獨立副本，請勿覆蓋主線作品。
 
 ## 章節
 

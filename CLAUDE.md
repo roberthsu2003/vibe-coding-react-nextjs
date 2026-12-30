@@ -13,7 +13,7 @@ This is an **educational monorepo** ("從 Vibe Coding 到專業開發：React + 
 - **Full-stack patterns**: Express BFF, Vercel Serverless Functions
 - **Deployment**: Render (Express), Vercel (Serverless)
 
-Each chapter has a `主題.md` (topic file) with theory and a `examples/` or `ai_studio_專案來源/` directory with runnable code.
+Read the stage README before choosing an exercise. Keep AI Studio sources unchanged.
 
 ---
 
@@ -43,7 +43,7 @@ npm run preview  # Preview production build
 ### Next.js Projects (07-Next.js/examples)
 
 ```bash
-cd 07-Next.js/examples
+cd 課程教材/04-Next.js與Vercel/延伸實作/07-Next.js/examples
 npm install
 npm run dev      # Start Next.js dev server (http://localhost:3000)
 npm run build    # Build for production
@@ -54,7 +54,7 @@ npm run lint     # ESLint check
 ### Remix / React Router Projects (06-remix/examples)
 
 ```bash
-cd 06-remix/examples
+cd 課程教材/進階選修/E-前端進階/06-remix/examples
 npm install
 npm run dev      # Start dev server
 npm run build    # Build for production
@@ -73,33 +73,7 @@ node --input-type=module <file.js>  # Run with --input-type=module flag
 
 ## Project Structure
 
-```
-/
-├── 00-HTML-CSS/                      # Static HTML/CSS (no JS)
-├── 00-HTML-CSS-JavaScript/           # Static + vanilla JS
-├── 00-HTML-CSS-Node-TypeScript/      # TypeScript → ES Module → browser
-├── 00-HTML-TailwindCSS/              # Tailwind CSS via Play CDN (no build step)
-├── 00-Node.js與npm/                  # Node.js basics, ESM modules
-├── 01-環境建置/                      # Setup, npm, project structure
-├── 02-Vite入門/                      # Vite fundamentals
-├── 03-TypeScript配置/                # TypeScript config, type basics
-├── 04-BFF與Express代理/             # Express BFF + Vite proxy setup
-├── 05-React核心概念/examples/        # React hooks, state, props (single Vite project)
-├── 05-Serverless-Vercel後端/         # Vercel CLI + Serverless Functions learning steps
-├── 06-remix/examples/                # Remix / React Router 7 (single project)
-├── 07-Next.js/examples/              # Next.js 16 + App Router (single project)
-├── 08-TypeScript語法/                # TS advanced (types, generics)
-├── 09-React/                         # React advanced (useRef, Context, etc.)
-├── Vite進階與優化/                   # Vite config, aliases, env vars, splitting
-├── BFF+Express_API_proxy/            # Complete BFF → Render deployment
-├── Serverless_後端/                  # Complete Serverless → Vercel deployment
-├── 10-Next.js-Vercel生態系與雲端服務整合/ # Route Handlers, Image, Edge, Blob, Redis (5 範例.md)
-├── static-deploy-vercel/             # Static site deployment to Vercel walkthrough
-├── Next.js_Vercel_雲端名片/          # Complete Next.js card app (practical project README)
-└── github-docs-site/                 # GitHub Pages static hosting example
-```
-
----
+Use [課程教材](課程教材/README.md) for the stage index. Stages 1–5 contain the product projects and independent examples in `延伸實作/`. The two `product-next` folders are separate snapshots. Follow [進階選修](課程教材/進階選修/README.md) for paths A–F and [共用資源](課程教材/共用資源/README.md) for the acceptance criteria.
 
 ## Key Technology Stack
 
@@ -119,15 +93,15 @@ node --input-type=module <file.js>  # Run with --input-type=module flag
 
 ### Path 1: Express BFF → Render
 
-- Learn in: `04-BFF與Express代理/`
-- Reference: `BFF+Express_API_proxy/README.md`
+- Learn in: `課程教材/進階選修/B-獨立後端/04-BFF與Express代理/`
+- Reference: `課程教材/進階選修/B-獨立後端/BFF+Express_API_proxy/README.md`
 - Pattern: Vite frontend + Express backend + environment variables
 - Protects API keys server-side
 
 ### Path 2: Vercel Serverless → Vercel
 
-- Learn in: `05-Serverless-Vercel後端/`
-- Reference: `Serverless_後端/README.md`
+- Learn in: `課程教材/進階選修/C-AI應用整合/05-Serverless-Vercel後端/`
+- Reference: `課程教材/進階選修/C-AI應用整合/Serverless_後端/README.md`
 - Pattern: Vite frontend + Vercel Functions (no server maintenance)
 - Faster setup for simple backends
 
@@ -142,7 +116,7 @@ Each project directory structure varies; check the individual `package.json` or 
 ### Running a Single Vite Dev Server
 
 ```bash
-cd 05-React核心概念/examples
+cd 課程教材/03-Vite與React/延伸實作/05-React核心概念/examples
 npm run dev
 # Dev server at http://localhost:5173
 ```
@@ -191,6 +165,6 @@ A single rule exists at `.cursor/rules/proper-noun-annotation.mdc`: programming 
 
 - **Main README**: Root `README.md` (index of all chapters)
 - **Deployment Docs**:
-  - BFF path: `BFF+Express_API_proxy/README.md`
-  - Serverless path: `Serverless_後端/README.md`
-- **Static Site Hosting**: `github-docs-site/README.md`
+  - BFF path: `課程教材/進階選修/B-獨立後端/BFF+Express_API_proxy/README.md`
+  - Serverless path: `課程教材/進階選修/C-AI應用整合/Serverless_後端/README.md`
+- **Static Site Hosting**: `課程教材/進階選修/F-測試與維護/github-docs-site/README.md`

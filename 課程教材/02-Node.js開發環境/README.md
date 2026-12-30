@@ -8,7 +8,7 @@
 
 **單獨執行完成版**　在 product-node 依序執行 `npm install`、`npm run report`、`npm test`。
 
-**延伸對照**　[00-Node.js與npm](../../00-Node.js與npm/README.md) · [範例2-認識package.json](../../00-Node.js與npm/範例2-認識package.json.md)。舊講義的檔名與起點各自獨立。
+**延伸對照**　[00-Node.js與npm](延伸實作/00-Node.js與npm/README.md) · [範例2-認識package.json](延伸實作/00-Node.js與npm/範例2-認識package.json.md)。延伸實作使用獨立副本，請勿覆蓋主線作品。
 
 ## 章節
 

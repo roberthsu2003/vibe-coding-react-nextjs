@@ -1,67 +1,41 @@
-# 進階選修｜六條延伸路徑
+# 進階選修｜從商品管理系統延伸
 
-[課程首頁](../../README.md)
+[課程首頁](../../README.md) · [教材導覽](../README.md)
 
-以下沿用舊講義與獨立範例。商品任務是延伸練習，請在副本操作。完成第 5 階段即可交付必修作品。
+完成第 5 階段即可交付必修作品。選修各自使用副本，請依工作需要選一條路線。每條路線先完成商品實作，再進入獨立範例。
 
-## A｜深入伺服器端與應用程式介面（API）
+## [A｜設計商品應用程式介面（API）](A-伺服器端與API/README.md)
 
-**開始前要有**　完成第 4 階段，另開練習分支。
+店員想讓另一套工具讀取早餐型錄。你要提供可搜尋的商品清單，並讓對方分清查無資料、輸入錯誤與服務失敗。
 
-認識超文字傳輸協定（HTTP）、資料交換格式（JSON）與 Next.js 路由處理函式（Route Handlers）。用 Postman 測試 GET 查詢、POST 新增、PUT 取代、PATCH 局部更新與 DELETE 刪除。
+**開始前要有**　第 4 階段 product-next 的練習副本、Node.js 與 Postman。先執行 `npm install`，保留原本的商品頁。
 
-**實作成品**　讓前端呼叫 /api/products，測試空清單、錯誤價格、未登入及跨帳號拒絕，核對回應不外洩內部錯誤。
+## [B｜用 Express 建立獨立後端](B-獨立後端/README.md)
 
-**對照教材**　[範例1-RouteHandlers與Serverless](../../10-Next.js-Vercel生態系與雲端服務整合/範例1-RouteHandlers與Serverless.md)
+客服要查庫存，顧客看到的型錄仍須排除庫存。先用公開商品練習把網站和服務分開啟動。
 
-## B｜獨立後端開發
+**開始前要有**　第 3 階段 product-react 副本，另在旁邊建立 product-server。使用 Node.js、npm 和兩個終端機（Terminal）。
 
-**開始前要有**　會執行 Node.js 和 Vite。
+## [C｜用人工智慧（AI）撰寫商品介紹](C-AI應用整合/README.md)
 
-用 Express 建立前端專用後端（BFF），設定 Vite 代理（Proxy）與跨來源資源共用（CORS），再練習 Render 部署。
+店員想替紅茶配一段介紹，服務中斷時顧客仍要讀得到原文。
 
-**實作成品**　從本機與正式前端各查詢一次商品，核對只允許指定來源。
+**開始前要有**　建立 Google AI Studio「一句話問答」的練習副本。依下方範例 0 到 3 完成 Vercel 本機服務。只用假值檢查原版。
 
-**對照教材**　[04-BFF與Express代理](../../04-BFF與Express代理/主題.md) · [Vite進階與優化](../../Vite進階與優化/主題.md) · [BFF+Express_API_proxy](../../BFF+Express_API_proxy/README.md)
+## [D｜管理商品圖片與即時更新](D-Supabase進階/README.md)
 
-## C｜人工智慧（AI）應用程式整合
+甲替草稿上傳圖片，乙就算知道檔名也不能下載或覆蓋。甲在兩個視窗操作時，還希望能看到改價結果。
 
-**開始前要有**　完成第 4 階段，準備測試用 Gemini 帳號。
+**開始前要有**　第 5 階段的 product-next 副本、獨立的 Supabase 測試專案、甲乙兩個測試帳號。先完成第 5 階段的四份查詢檔和權限測試。
 
-保留 Google AI Studio 原始專案，從副本追蹤 Gemini 應用程式介面（API），把私密金鑰（Key）移至 Vercel 無伺服器函式（Serverless Functions）。
+## [E｜保留商品搜尋條件](E-前端進階/README.md)
 
-**實作成品**　替紅茶產生介紹與搭配推薦，失敗仍顯示原介紹，確認瀏覽器沒有私密金鑰。
+店員查到紅茶後重新整理，輸入欄卻變空。你要讓同事打開分享網址時看到相同的搜尋結果。
 
-**對照教材**　[05-Serverless-Vercel後端](../../05-Serverless-Vercel後端/主題.md) · [範例4-部署至Vercel雲端](../../05-Serverless-Vercel後端/範例4-部署至Vercel雲端.md) · [Serverless_後端](../../Serverless_後端/README.md)
+**開始前要有**　第 3 階段 product-react 的練習副本。執行 `npm install` 和 `npm run dev`，先保留四筆商品。
 
-## D｜Supabase 進階應用
+## [F｜用測試守住補貨規則](F-測試與維護/README.md)
 
-**開始前要有**　完成第 5 階段，另開測試專案。
+店長規定庫存低於五件才補貨。改版後紅茶剛好五件卻被列入，你要用測試重現錯誤，並在發布前攔下它。
 
-以商品和圖片關聯練習檔案儲存（Storage）、即時更新（Realtime）及多角色管理。
-
-**實作成品**　甲上傳圖片，乙不能覆蓋，兩個視窗核對上架更新。另測未登入者不能取得草稿圖片。
-
-**對照教材**　[11-Supabase生態系與應用](../../11-Supabase生態系與應用/主題.md) · [11-Supabase生態系與應用](../../11-Supabase生態系與應用/README.md)
-
-另讀[檔案上傳](../../11-Supabase生態系與應用/範例4-Storage.md)和[即時更新](../../11-Supabase生態系與應用/範例5-Realtime.md)。
-
-## E｜前端進階技術
-
-**開始前要有**　完成第 3 階段，使用副本。
-
-從 Tailwind CSS 與 TypeScript 深入語法開始，練習 React 進階掛鉤（Hooks）、共用狀態、Vite 設定與 Remix、React Router 路由（Routing）。
-
-**實作成品**　切換清單與詳細頁後保留搜尋條件，核對窄螢幕卡片排版。
-
-**對照教材**　[00-HTML-TailwindCSS](../../00-HTML-TailwindCSS/README.md) · [00-HTML-CSS-Node-TypeScript](../../00-HTML-CSS-Node-TypeScript/README.md) · [03-TypeScript配置](../../03-TypeScript配置/主題.md) · [08-TypeScript語法](../../08-TypeScript語法/主題.md) · [09-React](../../09-React/主題.md) · [06-remix](../../06-remix/主題.md) · [Vite進階與優化](../../Vite進階與優化/主題.md)
-
-## F｜測試與網站維護
-
-**開始前要有**　能建置 React 網站。
-
-用 Vitest 或 Jest 進行元件測試（Component Testing）和模擬測試（Mock）。延伸至 Vercel Blob、Redis 與效能優化。
-
-**實作成品**　測試空清單和失敗畫面，記錄載入差異。只用 GitHub Pages 或 Vercel 發布 Vite 靜態版。
-
-**對照教材**　[03.5-UnitTesting](../../03.5-UnitTesting/主題.md) · [static-deploy-vercel](../../static-deploy-vercel/README.md) · [00-Vercel簡介](../../00-Vercel簡介/README.md) · [github-docs-site](../../github-docs-site/README.md) · [10-Next.js-Vercel生態系與雲端服務整合](../../10-Next.js-Vercel生態系與雲端服務整合/主題.md) · [Next.js_Vercel_雲端名片](../../Next.js_Vercel_雲端名片/README.md)
+**開始前要有**　第 2 階段 product-node 的練習副本。另備第 3 階段 product-react，供後面測試前端和靜態部署。

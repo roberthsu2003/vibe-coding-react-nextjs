@@ -8,9 +8,9 @@
 
 **單獨執行完成版**　在 product-next 執行 `npm install`。依 5-3 到 5-6 和 5-12 設定空白練習專案、四份編號查詢檔與 .env.local，再執行 `npm run dev`。verify.sql 留到 5-17。正式版使用 `npm run build` 和 `npm start`。
 
-**延伸對照**　[會員待辦事項](../../11-Supabase生態系與應用/主題.md) · [11-Supabase生態系與應用](../../11-Supabase生態系與應用/README.md)。舊講義的檔名與起點各自獨立。
+**延伸對照**　[會員待辦事項](延伸實作/11-Supabase生態系與應用/主題.md) · [11-Supabase生態系與應用](延伸實作/11-Supabase生態系與應用/README.md)。延伸實作使用獨立副本，請勿覆蓋主線作品。
 
-原有待辦事項（todos）只作延伸。本階段一律使用商品表（products）。
+待辦事項（todos）只作延伸。本階段一律使用商品表（products）。
 
 ## 章節
 

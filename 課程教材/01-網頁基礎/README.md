@@ -8,7 +8,7 @@
 
 **單獨執行完成版**　用 VS Code 開啟 product-web，對 index.html 按右鍵選 Open with Live Server。
 
-**延伸對照**　[00-HTML-CSS](../../00-HTML-CSS/README.md) · [00-HTML-CSS-JavaScript](../../00-HTML-CSS-JavaScript/README.md)。舊講義的檔名與起點各自獨立。
+**延伸對照**　[00-HTML-CSS](延伸實作/00-HTML-CSS/README.md) · [00-HTML-CSS-JavaScript](延伸實作/00-HTML-CSS-JavaScript/README.md)。延伸實作使用獨立副本，請勿覆蓋主線作品。
 
 ## 章節
 
