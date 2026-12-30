@@ -37,10 +37,16 @@ export async function submitContact(
   _prevState: { success: boolean; message: string } | null,
   formData: FormData
 ) {
-  const name = formData.get("name") as string;
-  const message = formData.get("message") as string;
+  const name = formData.get("name");
+  const message = formData.get("message");
 
-  console.log("收到：", name, message);
+  // 伺服器再次檢查，避免只收到空白或檔案。
+  if (typeof name !== "string" || !name.trim() ||
+      typeof message !== "string" || !message.trim()) {
+    return { success: false, message: "請填寫姓名和留言" };
+  }
+
+  // 本練習只驗證輸入，不儲存或記錄個人資料。
   return { success: true, message: "感謝您的留言！" };
 }
 ```
@@ -78,7 +84,9 @@ export default function Contact() {
           送出
         </button>
       </form>
-      {result?.success && <p className="mt-4 text-green-600">{result.message}</p>}
+      {result && (
+        <p role="status" className="mt-4">{result.message}</p>
+      )}
     </main>
   );
 }
@@ -102,14 +110,17 @@ export default function Contact() {
 ## 步驟 5：驗證
 
 1. 儲存檔案
-2. 開啟 `http://localhost:3000/contact`
-3. 填寫表單並送出，應看到成功訊息
+2. 在終端機顯示的網址後加上 `/contact`。
+3. 留言只填空白，送出後應顯示「請填寫姓名和留言」。
+4. 輸入「小明」和「請問商品 A 有現貨嗎？」後送出，應看到「感謝您的留言！」。
+
+> 這是驗證練習。成功訊息代表伺服器已檢查輸入，留言不會寄出或存入資料庫（Database）。
 
 ---
 
 ## 完成
 
-**恭喜！你已完成 Next.js 的核心概念學習。**
+下一步請親手打包，再把網站發布到 Vercel。
 
 - App Router：檔案即路由
 - Server Component：async 載入資料
@@ -117,4 +128,4 @@ export default function Contact() {
 
 ---
 
-[上一範例：範例 4 - 資料載入](範例4-資料載入.md)
+[返回單元](主題.md) ｜ [下一步：部署到 Vercel](範例6-部署至Vercel.md)

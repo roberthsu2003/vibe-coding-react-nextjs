@@ -1,4 +1,11 @@
-# 範例 1：Route Handlers 與 Serverless Functions
+# 第 5 階段｜用路由處理函式（Route Handlers）建立留言介面
+
+[課程總覽](../README.md) › 伺服器端與資料庫 › 留言介面
+
+第 4 階段的表單直接呼叫伺服器動作（Server Action）。現在另一個程式也想新增和查詢留言，你要提供一個雙方都能呼叫的應用程式介面（API）。
+
+- **開始前要有**　會啟動 Next.js 網站。請另建 `cloud-features`，保留已上線的型錄。
+- **完成標準**　送出內容取得 `201`，漏填 `text` 得到 `400`。這裡先用記憶體測試，重新啟動後資料可能消失，下一單元才練習資料庫（Database）。
 
 ## 目標
 
@@ -380,4 +387,4 @@ cloud-features/
 
 ---
 
-[下一範例：範例 2 - Image Optimization](範例2-ImageOptimization.md)
+[第 5 階段下一步：登入與資料權限](../11-Supabase生態系與應用/主題.md) ｜ [選修：圖片最佳化](範例2-ImageOptimization.md)

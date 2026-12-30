@@ -7,7 +7,7 @@
 1. 使用 `npm install`、`npm run`、`npm list` 等常用指令  
 2. 安裝**正式依賴**（`axios`）與**開發依賴**（`eslint`），並確認 `package.json` 與 `package-lock.json` 的變化  
 
-> **專案位置**：請使用 [範例/練習專案](./範例/練習專案/)（內含起始 `package.json` 與 `index.js`）。終端機請先 `cd` 進入該目錄，**後續指令皆在此目錄執行**。
+> **專案位置**：請使用 [範例/練習專案](./範例/練習專案/) 的工作副本。終端機請先 `cd` 進入該目錄，**後續指令皆在此目錄執行**。
 
 > **ES Module**：練習專案的 `package.json` 已設定 **`"type": "module"`**，因此 `index.js` 使用 **`import`／`export`**（與瀏覽器、`import` 的 Vite 專案寫法一致），而非 CommonJS 的 `require`。
 
@@ -24,7 +24,6 @@
 ## 步驟 1：`npm install`
 
 ```bash
-cd 路徑/00-Node.js與npm/範例/練習專案
 npm install
 ```
 

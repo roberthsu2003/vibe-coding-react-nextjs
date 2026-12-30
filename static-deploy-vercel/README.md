@@ -1,10 +1,10 @@
 # 第 4 站｜把計數器放到 Vercel
 
-倉管同事要用手機清點庫存。你電腦上的本機網址只供本機使用，這次要交付另一台裝置能開啟的網站。沿用第 3 站自己的 `examples`，準備 Git、GitHub 和 Vercel 帳號。
+倉管同事要用手機清點庫存。你電腦上的本機網址只供本機使用，這次要交付另一台裝置能開啟的網站。沿用第 3 站自己的 `my-react-app`，準備 Git、GitHub 和 Vercel 帳號。
 
 ## 動手做｜發布第一個作品
 
-1. 在 VS Code 開啟 `examples`。用 `npm run dev` 確認從 0 按兩次「+10」會得到 20，按 `Ctrl+C` 停止。
+1. 在 VS Code 開啟 `my-react-app`。用 `npm run dev` 確認從 0 按兩次「+10」會得到 20，按 `Ctrl+C` 停止。
 2. 把下列問題貼到人工智慧（AI）工具。
 
    ```text
@@ -15,7 +15,7 @@
 
 3. 親手執行 `npm run build`，成功後執行 `npm run preview`。在預覽網址重做第 1 步，確認後停止預覽。
 4. 在 GitHub 新建空白儲存庫（Repository），不要加入其他檔案。複製它的網址。
-5. 在自己的 `examples` 終端機（Terminal）依序執行下列指令，停下來檢查清單。
+5. 在自己的 `my-react-app` 終端機（Terminal）依序執行下列指令，停下來檢查清單。
 
    ```bash
    git init

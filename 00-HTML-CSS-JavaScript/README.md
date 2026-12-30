@@ -1,25 +1,14 @@
-# 00 - HTML + CSS + JavaScript 開發環境
+# 第 1 階段｜用 JavaScript 讓按鈕計數
 
-## 主題說明
+倉管同事想每清點一件就按一次按鈕。這次請使用另一份[計數器範例](範例1-靜態三件套.md)，保留前一篇做好的庫存清點頁。
 
-本單元介紹最傳統的前端開發方式：**不需要 Node.js、不需要建置工具**，僅用瀏覽器即可執行。若你對 **HTML／CSS** 仍不熟，可先讀 [00 - HTML 與 CSS](../00-HTML-CSS/README.md)；若想先認識 **Tailwind**（utility-first、CDN），可讀 [00 - HTML + Tailwind CSS](../00-HTML-TailwindCSS/README.md)。
+| 想改什麼 | 開啟哪個檔案 | 找哪一段 |
+| --- | --- | --- |
+| 按鈕文字 | `index.html` | `id="increment"` 的按鈕 |
+| 畫面外觀 | `styles.css` | 顏色與間距 |
+| 按下去會做什麼 | `main.js` | 點擊事件（Click Event）先執行 `increment()`，再執行 `render()` |
+| 起始件數和每次增加的數量 | `counter.js` | `let count = 0` 和 `count += 1` |
 
-範例腳本採用 **ES Module** 語法（`<script type="module">`、`import`／`export`），與後續 **React + Vite** 專案的模組系統保持一致。透過這個單元，你可以理解「純三件套」的運作方式，並在後續學習 Node.js、TypeScript、Vite 時，清楚辨識這些工具究竟解決了哪些問題。
+**第 1 階段自我檢核**　你能說明為什麼只改按鈕上的文字，實際增加的數量仍然一樣嗎？能找到加法和更新畫面的兩個位置，就可以開始第 2 階段。
 
-### 學習目標
-
-完成本單元後，你將能夠：
-
-- ✅ 使用編輯器建立可運作的靜態頁面（HTML／CSS／JS）
-- ✅ 以 **ES Module** 撰寫 JavaScript 腳本（`import`／`export`）
-- ✅ 說明「純三件套」的優點與實務限制（模組管理、型別檢查、開發迴圈等）
-
-### 本章範例
-
-| 範例 | 說明 |
-|------|------|
-| [範例 1：靜態三件套（計數器）](範例1-靜態三件套.md) | 使用 HTML、CSS、JavaScript 建立一個簡單的計數器應用 |
-
----
-
-**上一章**：[00 - HTML + Tailwind CSS](../00-HTML-TailwindCSS/README.md) | **下一章**：[00 - Node.js 與 npm](../00-Node.js與npm/README.md) | **跳至**：[02 - Vite 入門](../02-Vite入門/主題.md)
+[上一步：網頁結構與樣式](../00-HTML-CSS/README.md) ｜ [課程首頁](../README.md) ｜ [第 2 階段：建立 Node.js 開發環境](../00-Node.js與npm/README.md)
