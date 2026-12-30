@@ -1,262 +1,45 @@
-# 範例 0：認識 Vercel CLI 與本機開發環境
+# 範例 0｜準備一句話問答副本
 
-## 目標
+同事傳來 Google AI Studio 的網站，想知道網頁能否直接發布。先用假金鑰（Key）做一次本機檢查。
 
-在開始修改程式碼之前，我們先來了解 **Vercel CLI** 是什麼，以及為什麼在開發 Serverless Function 時需要它。  
-本步驟不需要修改任何程式碼，只需要完成環境檢查、安裝與設定。
+## 動手做｜準備環境
 
----
+1. 在 VS Code 的終端機（Terminal）安裝 Vercel 命令列工具（CLI）。已安裝的人從第二行開始。
 
-## 步驟 0：檢查系統環境
-
-### 檢查 Node.js 版本
-
-打開終端機，執行：
-
-```bash
-node --version
-npm --version
-```
-
-確保 Node.js 版本為 **24.0.0 或以上**（建議 24 LTS 或更新）：
-
-```
-node v24.0.0 或以上 ✅
-npm 10.2.4 或以上 ✅
-```
-
-如果版本過舊，請從 [nodejs.org](https://nodejs.org/) 下載並安裝最新版本。
-
----
-
-## 為什麼需要 Vercel CLI？
-
-當你在本機執行 `npm run dev`（Vite Dev Server）時，它只負責處理**前端**的 React 程式碼。
-
-問題來了：`api/gemini.ts` 這個 Serverless Function 放在 Vercel 的雲端伺服器執行，**本機的 Vite 完全不知道怎麼執行它！**
-
-> 你的前端呼叫 `/api/gemini`，但本機根本沒有東西在回應這個路徑。
-
-**Vercel CLI** 的 `vercel dev` 指令就是解決這個問題的工具：
-
-| 指令 | 說明 |
-|---|---|
-| `npm run dev` | 啟動 Vite Dev Server（前端，port 3000） |
-| `vercel dev` | 在本機模擬 Vercel 伺服器，執行 Serverless Function（port 3001） |
-
-你需要**同時執行兩者**，讓前端的 `/api/*` 請求能被代理到 Vercel CLI 模擬的伺服器。
-
-```
-瀏覽器 → Vite (port 3000) → [proxy] → Vercel dev (port 3001) → api/gemini.ts
-```
-
----
-
-## 步驟 1：安裝 Vercel CLI
-
-打開終端機，執行以下指令，將 Vercel CLI 安裝到你的電腦（全域安裝）：
-
-```bash
-npm install -g vercel
-```
-
-安裝完成後，確認版本：
-
-```bash
-vercel --version
-```
-
-你應該會看到類似這樣的輸出：
-
-```
-Vercel CLI 51.x.x 或更新版本
-```
-
-> 💡 **版本說明**  
-> 本教材基於 Vercel CLI 51.8.0+ 編寫。如果你的版本較舊（例如 39.x），建議執行 `npm install -g vercel@latest` 更新到最新版。
-
-> **💡 什麼是全域安裝（`-g`）？**  
-> 加上 `-g` 代表安裝到你的系統，而不是某個特定專案。  
-> 安裝完後，在任何資料夾都可以執行 `vercel` 指令。
-
----
-
-## 步驟 2：登入 Vercel 帳號
-
-Vercel CLI 需要登入你的帳號才能使用。執行：
-
-```bash
-vercel login
-```
-
-CLI 會問你要用哪種方式登入，選擇 **GitHub**（推薦）或 Email 皆可：
-
-```
-? Log in to Vercel
-  ● Continue with GitHub
-  ○ Continue with GitLab
-  ○ Continue with Bitbucket
-  ○ Continue with Email
-  ○ Continue with SAML Single Sign-On
-```
-
-登入後，瀏覽器會開啟確認頁面，授權後回到終端機即有成功訊息。
-
-<details>
-<summary>💡 登入的小知識：需要在專案資料夾嗎？如何切換帳號？</summary>
-
-- **不需要在專案資料夾內執行**：因為 Vercel CLI 已經全域安裝，執行 `vercel login` 後的登入狀態會記錄在你的電腦系統裡，而不是專案當中。只要在這台電腦登入過一次，到任何專案資料夾都能直接使用 Vercel 指令，不用重複登入。
-- **如何登出或切換不同帳號**：如果你想換另一個帳號登入（例如改用公司帳號），只需要在終端機輸入：
-  ```bash
-  vercel logout
-  ```
-  這會清除你電腦上的登入紀錄。接著再執行一次 `vercel login` 去綁定新的帳號即可！
-</details>
-
-> ✅ 如果你還沒有 Vercel 帳號，請先到 [https://vercel.com/signup](https://vercel.com/signup) 免費註冊。  
-> 使用 GitHub 帳號登入即可，完全免費。
-
----
-
-## 步驟 3：認識 Vercel CLI 的常用指令
-
-| 指令 | 用途 |
-|---|---|
-| `vercel login` | 登入 Vercel 帳號 |
-| `vercel dev` | 在本機啟動 Vercel 模擬環境（含 Serverless Function） |
-| `vercel` | 部署到 Vercel 預覽環境（Preview） |
-| `vercel --prod` | 部署到 Vercel 正式環境（Production） |
-| `vercel env pull` | 將 Vercel 上設定的環境變數下載到本機 `.env.local` |
-| `vercel link` | 將本機專案連結到 Vercel 上的專案 |
-
-在本單元的學習過程中，主要會用到 **`vercel dev`** 和 **`vercel --prod`**。
-
----
-
-## 步驟 4：複製原始專案
-
-我們將以 `ai_studio_專案來源/gemini-一句話問答` 為基礎進行修改。  
-**請不要直接修改原始版本**，先將它複製一份：
-
-### 方法：在終端機執行複製指令
-
-進入 `Serverless_後端` 資料夾，執行：
-
-```bash
-# 進入 Serverless_後端 資料夾
-cd Serverless_後端
-
-# 複製原始專案，取名為 my-serverless-app（或你喜歡的名字）
-cp -r ai_studio_專案來源/gemini-一句話問答 my-serverless-app
-```
-
-> **💡 提醒**：`my-serverless-app` 只是本練習用的工作資料夾名稱，
-> 你可以換成自己喜歡的名字。後續範例都以此名稱為例。
-
----
-
-## 步驟 5：進入專案並安裝依賴
-
-```bash
-cd my-serverless-app
-npm install
-```
-
-完成安裝後，確認目前的目錄結構：
-
-```
-my-serverless-app/
-├── src/
-│   ├── App.tsx      ← 目前直接呼叫 Gemini API（待修改）
-│   ├── main.tsx
-│   └── index.css
-├── .env.example
-├── .gitignore
-├── index.html
-├── package.json
-├── tsconfig.json
-└── vite.config.ts   ← 目前將 API Key 注入前端（待修改）
-```
-
-### （選擇性）更新 `package.json` 的 Node.js 版本需求
-
-為了確保部署到 Vercel 時使用正確的 Node.js 版本，建議在 `package.json` 中加入 `engines` 欄位：
-
-```json
-{
-  "name": "my-serverless-app",
-  "version": "1.0.0",
-  "engines": {
-    "node": ">=24.0.0"
-  },
-  ...
-}
-```
-
-這樣可以告訴 Vercel 你的專案需要 Node.js 24 或更新的版本。
-
----
-
-## 步驟 6：親身體驗 API Key 外洩危機
-
-打開 `src/App.tsx`，找到這段程式碼：
-
-```typescript
-// ⚠️ 危險！API Key 被注入到前端 JavaScript 中
-const apiKey = process.env.GEMINI_API_KEY;
-const ai = new GoogleGenAI({ apiKey });
-const result = await ai.models.generateContent({ ... });
-```
-
-再打開 `vite.config.ts`，找到：
-
-```typescript
-// ⚠️ 危險！這樣做會把 Key 編譯進前端的 JS bundle 中
-define: {
-  'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
-},
-```
-
-> **❌ 這個做法的問題**：
-> Vite 的 `define` 設定會在 build 時，把 Key 的值**直接寫死**在 JavaScript 檔案裡。
-> 任何人打開 Chrome DevTools → Sources → 搜尋 `AIzaSy`，就能找到你的 Key！
-
-為了讓你深刻了解這個問題的嚴重性，我們來實際測試一下：
-
-1. **設定環境變數：** 
-   將 `my-serverless-app` 目錄下的 `.env.example` 複製一份並命名為 `.env`，然後在裡面填入你自己的 [Google Gemini API Key](https://aistudio.google.com/)。
    ```bash
-   cp .env.example .env
-   # 接著請用編輯器打開 .env 檔案，填寫 GEMINI_API_KEY=AIzaSy...
+   npm install -g vercel
+   vercel --version
+   vercel login
    ```
 
-2. **將專案打包（模擬產品上線）：**
-   在終端機執行前端的 production 打包指令：
-   ```bash
-   npm run build
+2. 按終端機的提示，在瀏覽器登入第 4 站的帳號。回到終端機執行 `vercel whoami`，核對帳號名稱。
+3. 在檔案管理員開啟 `05-Serverless-Vercel後端/ai_studio_專案來源/`。將 `gemini-一句話問答` 整個資料夾複製到課程外，將副本改名為 `my-serverless-app`。已下載壓縮檔的人直接使用解壓縮後含有 `package.json` 的那一層。
+4. 用 VS Code 開啟副本，確認有 `src/App.tsx`、`vite.config.ts` 和 `.gitignore`。若缺少隱藏檔，請從原資料夾補齊。執行 `npm install`。
+5. 請人工智慧（AI）工具協助解讀這個專案（Project）。
+
+   ```text
+   這是一句話問答網站，我要確認打包後能不能安全分享。
+   只讀 src/App.tsx 與 vite.config.ts，找出 GEMINI_API_KEY。
+   請解釋 define 如何讓值進入網頁，教我用假值驗證。
+   不讀 .env、不改檔、不執行指令也不上傳。
    ```
-   
-3. **親眼見證外洩：**
-   打包完成後，Vite 會生成一個 `dist` 資料夾（這就是即將部署上線的純前端檔案）。
-   這時請你打開 `dist/assets`，找到裡面產生的 `index-xxxx.js` 檔案，用你的編輯器打開它。
-   
-   按下 `Ctrl + F` 或 `Cmd + F`，輸入你剛剛設定的那串 `AIza` 開頭的 API Key 進行搜尋...
-   
-   **有看到嗎？！你的 API Key 原封不動地變成了純文字，被寫死在這份即將公開給全世界的 JS 檔案裡面！** 
-   
-   這意味著未來部署之後，任何人只要按下 F12 打開瀏覽器的開發者工具，搜尋此 JS 檔案，就能輕易盜走你的 Key，並用你的帳號額度狂打 API！
 
-我們接下來的三個範例，就是要一步一步把這個嚴重的安全漏洞修復，學習如何把 API 請求保護在 Serverless 後端之中。
+6. 對照 `src/App.tsx` 的 `process.env.GEMINI_API_KEY` 與 `vite.config.ts` 的 `define`。打包時，Vite 會把程式裡的這個名稱換成設定的值。
 
----
+## 動手做｜用假值確認打包風險
 
-## ✅ 本步驟完成確認
+> 只在自己的 `my-serverless-app` 副本操作。這一步不使用真正的金鑰，也不要發布這個版本。
 
-- [ ] 已安裝 Vercel CLI：`vercel --version` 可正常執行
-- [ ] 已登入 Vercel 帳號：`vercel login` 完成
-- [ ] 已複製原始專案到工作資料夾 `my-serverless-app`
-- [ ] **已親自動手打包並在 `dist/assets` 的 JS 檔案中找到明碼寫死的 API Key！**
+1. 在副本根目錄建立 `.env`，只填入下列假值。
 
----
+   ```dotenv
+   GEMINI_API_KEY=DEMO_ONLY_7391
+   ```
 
-[下一範例：範例 1 - 建立 Serverless Function 與環境變數](範例1-建立ServerlessFunction.md)
+2. 親手執行 `npm run build`。
+3. 在編輯器直接打開 `dist/assets/` 中的 `index-*.js`，搜尋 `DEMO_ONLY_7391`。若找不到，確認開啟的是這次產生的檔案，並檢查 `.env` 是否與 `package.json` 同層。
+4. 保留假值，完成前後端改造後再打包比對。
+
+**換你試試**　只改假值的最後一碼再打包。你能找到新值嗎？記下這次搜尋的字串。
+
+[返回第 5 站](主題.md) ｜ [接著建立後端](範例1-建立ServerlessFunction.md)

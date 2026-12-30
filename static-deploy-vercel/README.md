@@ -1,8 +1,56 @@
-# 將靜態網頁部署至Vercel
+# 第 4 站｜把計數器放到 Vercel
 
-> **注意：** 本篇教學適用於以 **Vite** 作為打包工具的 React 靜態專案。若您的專案並非透過 Vite 建立，請先考慮將專案遷移至 Vite 環境，再依照本篇進行部署。Vercel 對 Vite 有完美的內建支援，部署過程非常直覺且自動化。
+倉管同事要用手機清點庫存。你電腦上的本機網址只供本機使用，這次要交付另一台裝置能開啟的網站。沿用第 3 站自己的 `examples`，準備 Git、GitHub 和 Vercel 帳號。
 
----
+## 動手做｜發布第一個作品
+
+1. 在 VS Code 開啟 `examples`。用 `npm run dev` 確認從 0 按兩次「+10」會得到 20，按 `Ctrl+C` 停止。
+2. 把下列問題貼到人工智慧（AI）工具。
+
+   ```text
+   我要發布 Vite 計數器，請只讀 package.json 和 vite.config.ts。
+   告訴我專案根目錄、打包指令、輸出資料夾和驗收方式。
+   保留現有設定，不改檔、不執行指令也不上傳。
+   ```
+
+3. 親手執行 `npm run build`，成功後執行 `npm run preview`。在預覽網址重做第 1 步，確認後停止預覽。
+4. 在 GitHub 新建空白儲存庫（Repository），不要加入其他檔案。複製它的網址。
+5. 在自己的 `examples` 終端機（Terminal）依序執行下列指令，停下來檢查清單。
+
+   ```bash
+   git init
+   git status --short
+   ```
+
+   > 如果看到 `.env`、`node_modules/`、`dist/` 或其他作品，先核對工作目錄和 `.gitignore`。不要上傳機密或整份課程。
+
+6. 確認只有作品原始檔和設定後，將下方的 `你的儲存庫網址` 換成第 4 步複製的網址，逐行執行。
+
+   ```bash
+   git add .
+   git commit -m "完成整盒計數"
+   git branch -M main
+   git remote add origin 你的儲存庫網址
+   git push -u origin main
+   ```
+
+7. 在 Vercel 選 `Add New...`、`Project`，找到剛才的儲存庫，按 `Import`。親自核對下表後按 `Deploy`。這一步會把網站發布到雲端。
+
+| 畫面欄位 | 此作品的值 | 原因 |
+| --- | --- | --- |
+| `Root Directory` | 儲存庫根目錄 `./` | 這一層有 `package.json` |
+| `Framework Preset` | `Vite` | 作品使用 Vite |
+| `Build Command` | `npm run build` | 雲端會從你上傳的原始檔重新打包 |
+| `Output Directory` | `dist` | 這裡放打包後的靜態檔案 |
+
+8. 手機開啟部署（Deployment）完成後的網站網址，按「+10」「+10」「-1」「歸零」，依序應為 10、20、19、0。若少了新按鈕，比對部署紀錄與 GitHub 最新提交是否相同。
+
+**換你試試**　在 `index.html` 的 `<title>` 加入「整盒版」，重做本機打包和預覽。執行 `git add index.html`、`git commit -m "標示整盒版"`、`git push`，確認新部署的分頁標題和計數功能。
+
+[課程首頁](../README.md) ｜ [第 3 站](../05-React核心概念/主題.md) ｜ [第 5 站：一句話問答](../05-Serverless-Vercel後端/主題.md)
+
+<details>
+<summary>選讀｜換成雙班競賽計時器，或處理多頁網址重新整理問題</summary>
 
 ## 1. 練習專案：雙班競賽計時器
 
@@ -72,57 +120,6 @@ npm run dev
 
 ---
 
-## 3. 部署方法一：連結 GitHub 儲存庫 (推薦)
-
-這是最常見且自動化的部署方式。將專案推送到 GitHub 後，只需在 Vercel 網頁介面上進行授權綁定，未來每次將程式碼推送到 `main` 分支時，Vercel 都會自動為您重新建置並部署。
-
-### 3-1 將程式碼上傳至 GitHub
-
-在開始部署之前，請確保您的程式碼已經上傳至 GitHub 儲存庫。
-
-1. 在 GitHub 上建立一個新的 Repository。
-2. 在本地專案終端機中執行：
-   ```bash
-   git init
-   git add .
-   git commit -m "first commit"
-   git branch -M main
-   git remote add origin https://github.com/<您的帳號>/<儲存庫名稱>.git
-   git push -u origin main
-   ```
-
-### 3-2 在 Vercel 匯入專案
-
-1. 前往 [Vercel 官網](https://vercel.com/) 並註冊或登入（建議直接使用 GitHub 帳號授權登入）。
-2. 進入 Vercel 的 Dashboard（儀表板）後，點擊右上角的 **"Add New..."** 按鈕，然後選擇 **"Project"**。
-3. 在左側的 "Import Git Repository" 區塊中，找到您剛才建立的 GitHub 儲存庫，點擊旁邊的 **"Import"** 按鈕。
-   *(如果您沒有看到您的專案，請點擊下方的 "Adjust GitHub App Permissions" 來授權 Vercel 存取您的儲存庫)*
-
-### 3-3 確認設定並部署
-
-Vercel 系統非常聰明，它會自動偵測到您的專案是使用 **Vite** 框架建置的。
-
-1. 在 Configure Project 頁面，您會看到 **Framework Preset** 已自動被設定為 `Vite`。
-2. **Build and Output Settings**（建置與輸出設定）保留預設值即可，**不需任何修改**：
-   - Build Command: `npm run build` 或 `vite build`
-   - Output Directory: `dist`
-3. 直接點擊下方的 **"Deploy"** 藍色按鈕。
-4. 等待大約幾十秒鐘，建置完成後您就會看到灑花特效！點擊畫面上的預覽截圖或 "Continue to Dashboard" 即可取得您專屬的公開網址。
-
-### 及時修改測試
-
-**修改的prompt**:
-
-```text
-請將整個專案的 UI 主題修改為深色模式 (Dark Theme)。
-請確保所有元件的背景顏色、文字顏色和邊框都能自動適應深色背景，提供良好且清晰的視覺體驗。
-```
-
-執行完後,可以上傳到github,並在vercel上重新部署,就能看到修改後的結果。 
-
-
-
-
 ## 4. 常見問題：使用 React Router 導致的 404 錯誤 (SPA 路由設定)
 
 如果您在專案中使用了 `react-router-dom` 的 `BrowserRouter`，您可能會發現：
@@ -150,9 +147,4 @@ Vercel 系統非常聰明，它會自動偵測到您的專案是使用 **Vite** 
 
 ---
 
-## 💡 總結與比較
-
-將 Vite 專案部署到 Vercel 是一件非常輕鬆愉快的事。與傳統部署到 GitHub Pages 相比，Vercel 有以下幾點優勢：
-1. **零配置 (Zero Configuration)**：**不需要** 修改 `vite.config.ts` 中的 `base` 或 `outDir` 設定。
-2. **無需寫自動化腳本**：**不需要** 自己撰寫與設定 GitHub Actions 的 YAML 檔案，Vercel 原生支援自動化 CI/CD。
-3. **完美支援單頁應用 (SPA)**：如果您的專案有使用到 React Router (例如 `BrowserRouter`)，只需新增一個簡單的 `vercel.json` 設定檔，Vercel 就能完美處理所有的路由轉發。
+</details>

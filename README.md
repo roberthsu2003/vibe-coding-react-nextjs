@@ -1,130 +1,144 @@
-# 從 Vibe Coding 到專業開發：React + Vite + 生態系整合講義
+# 從 Vibe Coding 到專業開發
 
-這是一份專為 **Vibe Coding 使用者**與**初學者**設計的進階講義。
-當你透過 AI 工具快速生成專案後，若想進一步客製化、優化或排除錯誤，就需要理解底層原理。本講義以 **Vite + React** 為技術主軸，由淺入深帶你掌握前端核心，並一路延伸至現代全端架構（如 Remix、Next.js）的整合，讓你不僅能用 AI 寫扣，更能真正讀懂並掌控你的專案架構。
+[必修主線](#必修主線) · [動手做](#動手做改計數器) · [課堂練習](#課堂練習三選一) · [交作業](#交作業) · [前置與深度](#前置與深度) · [實戰選修](#實戰選修)
 
-每一章節都有**主題**和**步驟化範例**，學生可依序學習。
+你接手了一個由人工智慧（AI）產生的網站。同事想改一顆按鈕，還想拿到一個能在手機上開啟的網址。你要怎麼知道 AI 改對了？如果自己電腦上能用，上線後卻沒有回應，該從哪裡查？
 
----
+這門課會帶你交出兩個作品。第一個是能操作的 React 互動頁，第二個是由後端代為詢問 Gemini 的一句話問答網站。
 
-## 講義一覽（索引）
+## 你要懂的 20%
 
-### 前置
+「20%」指的是你要能自己做判斷的關鍵觀念。你可以請 AI 寫大部分程式。**每次的環境建置、打包、部署與驗收都由你親手完成。**
 
-| 章節 | 摘要 | 範例數 |
-|------|------|--------|
-| [00 - HTML 與 CSS](00-HTML-CSS/README.md) | 網頁骨架、語意標籤、CSS 選擇器與盒模型（**不含** JavaScript） | 1 |
-| [00 - HTML + Tailwind CSS](00-HTML-TailwindCSS/README.md) | **Utility-first**、Play **CDN**、常用 utility 與排版（**不含**建置／npm） | 1 |
-| [00 - HTML + CSS + JavaScript](00-HTML-CSS-JavaScript/README.md) | 純靜態三件套、**`<script type="module">`** 與 `import`／`export` | 1 |
-| [00 - Node.js 與 npm](00-Node.js與npm/README.md) | Node、npm、`package.json`（**`type: module`**）、套件、ESLint | 4 |
-| [00 - HTML + CSS + Node + TypeScript](00-HTML-CSS-Node-TypeScript/README.md) | `tsc` 編譯為 **ES Module**（`import`／`export`）後由瀏覽器載入；體驗編譯與重新整理 | 1 |
+| 工作 | 你要能回答 | 可以請 AI 幫忙 |
+| --- | --- | --- |
+| 建立環境 | 我在哪個專案（Project）？哪個檔案列出可用指令？ | 解讀 `package.json`，說明安裝錯誤 |
+| 修改前端（Frontend） | 按下按鈕後，哪個值變了？畫面哪裡跟著變？ | 寫元件（Component）、排版、補測試 |
+| 串接後端（Backend） | 瀏覽器送出什麼？誰能讀取私密金鑰（Key）？ | 寫請求（Request）處理程式與錯誤提示 |
+| 打包與部署（Deployment） | 我預覽的是哪一版？線上也有這次修改嗎？ | 解讀建置（Build）錯誤、列出檢查步驟 |
 
-### 主線
+## 必修主線
 
-| 章節 | 摘要 | 範例數 |
-|------|------|--------|
-| [01 - 環境建置](01-環境建置/主題.md) | Node、npm、專案結構 | 4 |
-| [02 - Vite 入門](02-Vite入門/主題.md) | Vite 是什麼、`vite.config`、dev／build、`npm create vite`（**vanilla-ts**／**react-ts**） | 4 |
-| [03 - TypeScript 配置](03-TypeScript配置/主題.md) | `tsconfig`、型別基礎 | 3 |
-| [03.5 - 單元測試](03.5-UnitTesting/主題.md) | 搭配 Jest 或 Vitest 實作 React/Node.js 單元測試 | 4 |
-| [04 - BFF 與 Express 代理](04-BFF與Express代理/主題.md) | 從零開始將 Vite + React 專案整合 Express 後端，實作 API Proxy (解決 CORS)、保護 Gemini API Key 並準備部署 | 4 |
-| [05 - React 核心概念](05-React核心概念/主題.md) | JSX、Props、State、Hooks、事件；含 **react-ts** 專案結構補充 | 6 |
-| [06 - Remix](06-remix/主題.md) | React Router v7、Remix、路由、Loader、Action | 6 |
-| [07 - Next.js](07-Next.js/主題.md) | App Router、Server Component、Server Action | 6 |
+**第一次上課從第 1 站開始。** 左欄是上課順序，連結裡的編號是原講義編號。遇到看不懂的語法，再查下面的前置與深度單元。
 
-### 深度
+| 站別 | 打開講義，親手操作 | 做到這樣再往下走 |
+| --- | --- | --- |
+| 1 · 跑起來 | [01 環境建置](01-環境建置/主題.md)｜依序完成範例 1～4 | 能檢查 Node.js 和 npm 版本、建立專案，從終端機（Terminal）開啟開發網址 |
+| 2 · 練習打包 | [02 Vite 入門](02-Vite入門/主題.md)｜沿用第 1 站專案，先做範例 1～3 | 能找到 `dist/`，說出開發畫面與打包後預覽的差別 |
+| 3 · 改畫面 | [05 React 核心概念](05-React核心概念/主題.md)｜另開工作資料夾，從範例 0 建立自己的 `examples`，依序做到範例 5 | 能完成下方計數器練習，說明按鈕如何改變狀態（State） |
+| 4 · 發布互動頁 | [認識 Vercel](00-Vercel簡介/README.md) → [部署靜態網站](static-deploy-vercel/README.md)｜沿用第 3 站作品 | 重新打包、預覽、部署，用手機開啟線上網址也能操作新按鈕 |
+| 5 · 接上後端 | [05 Vercel 無伺服器函式（Serverless Functions）](05-Serverless-Vercel後端/主題.md)｜另存「一句話問答」副本，做範例 0～3 | 在瀏覽器的網路面板（Network）看到 `POST /api/gemini`，能指出後端讀取金鑰的位置 |
+| 6 · 發布問答網站 | [範例 4 部署到 Vercel](05-Serverless-Vercel後端/範例4-部署至Vercel雲端.md)｜沿用第 5 站副本 | 自己打包、設定雲端環境變數（Environment Variables）並部署，線上送出問題後看得到回答 |
 
-| 章節 | 摘要 | 範例數 |
-|------|------|--------|
-| [08 - TypeScript 語法](08-TypeScript語法/主題.md) | 變數、函式、`interface`、泛型、聯合型別與窄化 | 6 |
-| [09 - React（進階）](09-React/主題.md) | `useRef`、效能 Hook、Context、自訂 Hook、表單進階、組合、`memo`／`key` 等 | 8 |
+> **先確認工作目錄。** 每次換作品，都要進入該作品有 `package.json` 的資料夾。課程根目錄不用安裝套件。保留 `ai_studio_專案來源/` 供比對。
+>
+> 第 4 站準備 GitHub 和 Vercel 帳號。第 5 站示範金鑰外洩時只用假值。完成後端改造後，才在伺服器（Server）端設定真正的 `GEMINI_API_KEY`。不要把值貼給 AI、上傳到 GitHub 或放進截圖。
 
----
+## 動手做｜改計數器
 
-### 實戰演練：AI 生成專案的架構升級與部署整合
+倉管同事每次清點一盒 5 件的商品，希望按一下就能多記 5 件。先完成第 3 站，再打開你自己的 `examples` 專案。
 
-> 以下兩條「**實戰路徑**」皆以「**AI Studio 產生的 React 專案**」為起點，
-> 教你如何保護 API Key 並部署至雲端。
-> **請依序完成每條路徑中的步驟**，前一步是後一步的前置知識。
+1. 啟動 `npm run dev`，在範例 3 按兩次「+1」，確認顯示 2，再按「歸零」。
+2. 把下面的提示詞貼到 AI 工具。這次先讀建議，不改檔也不上傳。
 
----
+   ```text
+   我的計數器目前每次加 1，想增加一顆加 5 的按鈕。
+   請只讀取 src/examples/Example3State.tsx。
+   說明按下 +1 後，數字如何更新。
+   請提供要插入的程式片段，保留原本三顆按鈕。
+   告訴我怎麼驗證加 5 和歸零。
+   不要改檔、執行指令或上傳。
+   ```
 
-#### 🌐 其他基礎主題
+3. 在編輯器找到 `setCount(count + 1)`。`count` 是畫面目前顯示的件數，`setCount` 會讓 React 用新件數更新畫面。
+4. 在 `src/examples/Example3State.tsx` 的「+1」按鈕下方插入這一行，存檔。
 
-- [如何將靜態網頁發佈到 GitHub Pages 教學](./github-docs-site/README.md)
-- [如何將靜態網頁發佈到 vercel 教學](./static-deploy-vercel/README.md)
+   ```tsx
+   <button onClick={() => setCount(count + 5)}>+5</button>
+   ```
 
----
+5. 從 0 依序按「+5」「+1」「-1」「歸零」，應依序看到 5、6、5、0。
+6. 在同一資料夾另開終端機，依序執行以下指令，在預覽網址重做第 5 步。
 
-#### 路徑一：BFF + Express 代理（部署至 Render）
+   ```bash
+   npm run build
+   npm run preview
+   ```
 
-> 適合需要長時間執行、複雜邏輯或獨立後端需求的專案。
+   如果預覽仍是舊版，先確認修改已存檔、打包成功，再核對網址是否來自預覽指令。
 
-| 步驟 | 章節 | 說明 |
-|:----:|------|------|
-| **1** | [04 - BFF 與 Express 代理](./04-BFF與Express代理/主題.md) | 學習 BFF 概念、從零建立 Express 伺服器、設定 Vite proxy |
-| **2** | [Vite 進階配置與優化](./Vite進階與優化/主題.md) | 模組別名、環境變數、跨域代理、打包切割 |
-| **3** ✦ | [實戰：AI Studio 專案轉 BFF + Express（Render 部署）](./BFF+Express_API_proxy/README.md) | 用 AI 編輯器將 AI Studio React 專案一鍵轉換，附完整 Prompt 模板 |
+**換你試試**　把每盒改成 10 件。確認按鈕文字和計算結果都跟著改，連按兩次應顯示 20。用這一版完成第 4 站。
 
-> ✦ 步驟 3 為綜合實戰，須先完成步驟 1、2 的觀念學習。
+## 課堂練習｜三選一
 
----
+完成兩個作品後，挑一項需求練習。將該題提示詞貼給 AI 工具，自己核對變更、打包、預覽並更新對應作品。問答網站用 `vercel dev` 測試完整功能。
 
-#### 路徑二：Vercel Serverless Functions（部署至 Vercel）
+### A．避免庫存變成負數
 
-> 適合輕量 AI 功能、無需維護伺服器、追求最低成本的專案。
+倉管人員容易多按一次扣除。請讓件數最低保持在 0。
 
-| 步驟 | 章節 | 說明 |
-|:----:|------|------|
-| **0** | [00 - Vercel 平台簡介](./00-Vercel簡介/README.md) | 認識 Vercel 這個現代化雲端部署與 BaaS 平台（附官網連結） |
-| **1** | [05 - Serverless Vercel 後端（學習步驟）](./05-Serverless-Vercel後端/主題.md) | 認識 Vercel CLI、建立 Serverless Function、Vite proxy 本機測試、雲端部署 |
-| **2** ✦ | [實戰：AI Studio 專案轉 Vercel Serverless（完整參考）](./Serverless_後端/README.md) | 完整轉換說明與 AI 編輯器 Prompt、部署驗證、常見錯誤排查 |
+```text
+計數器在 0 仍能扣成負數。
+只改 src/examples/Example3State.tsx，讓件數最低為 0。
+保留加一、整盒增加和歸零，列出測試步驟。
+不要執行指令或上傳。
+```
 
-> ✦ 步驟 2 為綜合實戰，須先完成步驟 1 的觀念學習。
+**完成標準**　從 0 按「-1」仍是 0。接著按「+10」「-1」得到 9。
 
----
+### B．顯示整盒與散件
 
-#### 路徑三：Next.js × Vercel 雲端原生（部署至 Vercel）
+出貨同事想知道目前能裝滿幾盒。每盒固定 10 件。
 
-> 適合想深入了解 Vercel 平台功能、打造雲端原生應用的學習者。
+```text
+目前只顯示總件數，請在下方加上整盒數和剩餘件數。
+只改 src/examples/Example3State.tsx，直接用 count 計算。
+保留原按鈕，說明如何驗證，不執行指令或上傳。
+```
 
-| 步驟 | 章節 | 說明 |
-|:----:|------|------|
-| **1** | [10 - Next.js × Vercel 生態系與雲端服務整合](./10-Next.js-Vercel生態系與雲端服務整合/主題.md) | Route Handlers、Image Optimization、Edge Runtime、Vercel Blob、Upstash Redis |
-| **2** ✦ | [實戰：打造極簡個人社交名片](./Next.js_Vercel_雲端名片/README.md) | 整合五項功能建立完整 Next.js 應用程式並部署 |
+**完成標準**　12 件顯示 1 盒、2 件散裝。歸零後兩個數字都變成 0。
 
-> ✦ 步驟 2 為綜合實戰，須先完成步驟 1 的五個範例。
+### C．提醒同事先輸入問題
 
----
+同事貼入一排空白，按下送出卻看不出原因。請在輸入框旁加上提醒。
 
-#### 路徑四：Supabase 生態系與應用
+```text
+只改問答網站的 src/App.tsx。
+輸入只有空白時顯示「請輸入問題」，不要送出請求。
+輸入有效文字後清除提醒，保留等待和錯誤畫面。
+告訴我如何用網路面板驗證，不執行指令或上傳。
+```
 
-> 適合想掌握完整 BaaS（Backend as a Service），以全端思維開發高互動性應用的學習者。
+**完成標準**　輸入三個空格時出現提醒，沒有新增請求。改輸入「庫存是什麼」後提醒消失，按送出只產生一筆提問。
 
-| 步驟 | 章節 | 說明 |
-|:----:|------|------|
-| **1** | [11 - Supabase 生態系與應用](./11-Supabase生態系與應用/主題.md) | 學習 Authentication、Database、Storage、Realtime 等核心功能 |
-| **2** ✦ | [實戰：Supabase 全端專案整合](./11-Supabase生態系與應用/README.md) | 使用 1 個專案慢慢擴充功能，最後成為完整的專案 |
+## 交作業
 
----
+兩個作品各交一個線上網址、一份不含機密的打包成功紀錄，以及一組「我做了什麼、預期看到什麼、實際看到什麼」的操作紀錄。
 
-#### 路徑五：單元測試（Unit Tests）
+- [ ] 我能關掉開發環境，重新找到專案並啟動它。
+- [ ] 我能指出 AI 建議修改的檔案，解釋其中一行如何影響畫面。
+- [ ] 我能在本機檢查問答功能。金鑰已設定時，送出缺少 `prompt` 的空物件 `{}`，後端應回傳 `400`，表示輸入有誤。
+- [ ] 我能在另一台裝置打開兩個網址，確認計數器和問答功能都正常。
 
-> 適合希望提升程式品質、降低改動風險、建立「可持續維護」開發習慣的學習者。
+## 前置與深度
 
-| 步驟 | 章節 | 說明 |
-|:----:|------|------|
-| **1** | [03.5 - 單元測試（學習步驟）](./03.5-UnitTesting/主題.md) | 以 Vitest / Jest 實作 Node 與 React 的單元測試；含測試環境、常見斷言與 Mock |
-| **2** ✦ | [把單元測試加進你的專案（參考流程）](./03.5-UnitTesting/主題.md#把單元測試加進你的專案參考流程) | 在既有專案加入 `test` 腳本、設定測試環境，並完成第一支可執行的測試 |
+| 遇到的問題 | 從這裡查 |
+| --- | --- |
+| 想改網頁結構、間距或顏色 | [00 HTML 與 CSS](00-HTML-CSS/README.md) · [00 Tailwind CSS 排版](00-HTML-TailwindCSS/README.md) |
+| 看不懂按鈕事件或檔案之間的引用 | [00 JavaScript 與模組（Modules）](00-HTML-CSS-JavaScript/README.md) · [00 Node.js 與 npm](00-Node.js與npm/README.md) |
+| 打包時出現型別（Type）錯誤 | [00 TypeScript 編譯](00-HTML-CSS-Node-TypeScript/README.md) · [03 TypeScript 設定](03-TypeScript配置/主題.md) · [08 TypeScript 語法](08-TypeScript語法/主題.md) |
+| 多個元件要共用資料 | [09 React 進階](09-React/主題.md) |
+| 想用不同網址切換頁面、載入資料 | [06 Remix 與 React Router](06-remix/主題.md) · [07 Next.js](07-Next.js/主題.md) |
 
-> ✦ 步驟 2 可直接套用到本講義任一 Vite / Next.js 專案（建議先完成步驟 1）。
+## 實戰選修
 
----
+依作品需求選一列，由左到右閱讀。每條路徑都有自己的起點。
 
-**模組系統（與 React + Vite 一致）**
-
-- 本講義**可執行範例**一律採 **ES Module**：**`import`／`export`**，不使用 CommonJS 的 **`require`**／**`module.exports`**。
-- **瀏覽器**：以 `<script type="module" src="…">` 載入腳本（見 00-HTML/CSS/JS、00-HTML/CSS/Node/TS）。
-- **Node**：在 `package.json` 設定 **`"type": "module"`**（見 00-Node 之最小專案與練習專案）。
-
----
+| 我想完成的事 | 學習順序 |
+| --- | --- |
+| 把第 3 站的靜態作品放到 GitHub | [GitHub Pages 發布教學](github-docs-site/README.md) |
+| 替計數器加上自動檢查 | [03.5 單元測試（Unit Tests）](03.5-UnitTesting/主題.md) → [套用到自己的專案](03.5-UnitTesting/主題.md#把單元測試加進你的專案參考流程) |
+| 把另一個 Google AI Studio 作品搬到 Vercel | 完成第 6 站 → [完整轉換案例](Serverless_後端/README.md) |
+| 用 Express 建立獨立後端 | [04 前端專用後端（BFF）](04-BFF與Express代理/主題.md) → [Vite 進階設定](Vite進階與優化/主題.md) → [部署到 Render](BFF+Express_API_proxy/README.md) |
+| 做一張線上個人名片 | 先讀上方 07 → [10 Next.js 與 Vercel 的五個範例](10-Next.js-Vercel生態系與雲端服務整合/主題.md) → [個人社交名片](Next.js_Vercel_雲端名片/README.md) |
+| 讓使用者登入並管理自己的資料 | [11 Supabase 登入與資料庫（Database）](11-Supabase生態系與應用/主題.md) → [全端專案整合](11-Supabase生態系與應用/README.md) |

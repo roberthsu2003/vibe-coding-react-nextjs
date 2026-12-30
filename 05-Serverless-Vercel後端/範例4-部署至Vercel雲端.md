@@ -1,201 +1,37 @@
-# 範例 4：部署至 Vercel 雲端
+# 第 6 站｜把一句話問答交給同事
 
-## 目標
+同事要從手機提問。第 4 站只需發布靜態檔案，這次還要讓雲端執行後端（Backend）函式並讀取金鑰（Key）。沿用第 5 站已連結 Vercel 的 `my-serverless-app`。
 
-恭喜你！完成前三個範例後，你的專案已經：
-- ✅ 有了安全的 Serverless Function（`api/gemini.ts`）
-- ✅ 前端改為呼叫 `/api/gemini`
-- ✅ 可以在本機正常測試
+## 動手做｜親手部署（Deployment）與驗收
 
-現在，是時候將它部署到 **Vercel 雲端**，讓全世界都可以使用你的 AI 應用程式了！
+1. 先在本機重做一次成功提問。停止服務後，將下列提示詞貼給人工智慧（AI）工具。
 
----
+   ```text
+   本機問答已成功，我要自己部署到 Vercel。
+   請只讀 package.json、vite.config.ts、src/App.tsx、
+   api/gemini.ts 和 .gitignore。
+   核對打包指令、後端路徑、環境變數名稱及失敗測試。
+   不讀 .env、不改檔、不執行指令也不上傳。
+   ```
 
-## 部署前的完整檢查清單
+2. 在副本根目錄親手執行 `npm run lint`，再執行 `npm run build`。前者檢查型別（Type），後者產生 `dist/`。只上傳這個資料夾會漏掉 `api/gemini.ts`。
+3. 確認 `.vercel/project.json` 對應問答作品。到 Vercel 的該專案（Project）核對根目錄 `./`、框架 `Vite`、建置指令 `npm run build` 與輸出目錄 `dist`。
+4. 在 `Settings` 的 `Environment Variables` 新增環境變數（Environment Variable）`GEMINI_API_KEY`，填入自己的值，套用至正式環境（Production）並儲存。不要加 `VITE_` 前綴。
+5. 在根目錄新增或編輯 `.vercelignore`，保留原設定，另起一行加入 `.env*`，排除本機機密檔。
 
-在執行任何部署指令前，請逐項確認以下事項：
+> 下一步會把副本發布到正式網址。能呼叫網址的人可能消耗你的 Gemini 額度。先確認存取限制與用量設定，僅供授權對象測試。金鑰留在後端仍需控管使用權限。
 
-### ✅ 程式碼質量檢查
+6. 在副本根目錄親手執行 `vercel --prod`。確認部署成功，記錄正式網址，保留不含金鑰的建置紀錄。
+7. 在另一台有權限的裝置打開正式網址，輸入「用一句話解釋盤點」。應先看到等待畫面，再看到回答。用電腦開同一網址，確認網路面板（Network）的 `POST /api/gemini` 回傳 `200`。
 
-```bash
-# 1. 確認 TypeScript 編譯無誤
-npm run build
+如果本機成功、線上卻出現 `500`，先核對正式環境的變數名稱，修正後重新部署。`404` 先查根目錄與函式位置。`502` 則核對 Gemini 模型與額度。
 
-# 2. 確認沒有 TypeScript 型別錯誤
-npx tsc --noEmit
+**換你試試**　修改 `index.html` 的分頁標題為「盤點問答」，重新檢查、打包與部署。請同事核對新標題並再問一題。
 
-# 3. 確認 ESLint 檢查通過（如有設定）
-npm run lint || echo "No lint script"
-```
+[第 5 站](主題.md) ｜ [核對兩份作業](../README.md#交作業)
 
-### ✅ 本機功能驗證
-
-```bash
-# 4. 啟動本機 Vercel 環境進行完整測試
-vercel dev
-
-# 然後在瀏覽器測試（http://localhost:3000）：
-# - 送出問題並確認收到 AI 回答 ✓
-# - 重新整理頁面，確認沒有 404 ✓
-# - 在 DevTools Network 頁籤確認看不到 API Key ✓
-```
-
-### ✅ Git 和環境配置檢查
-
-```bash
-# 5. 確認 .gitignore 正確設定
-cat .gitignore
-# 應包含：.env*、node_modules/、dist/、.vercel
-
-# 6. 確認沒有誤提交敏感檔案
-git status
-# 不應該出現 .env、.vercel 等
-
-# 7. 確認 Vercel 配置存在（vercel.json）
-ls -la vercel.json
-
-# 8. 確認 .env.example 已更新
-cat .env.example
-# 應包含所有必要的環境變數（無真實值）
-```
-
-### 確認 `.gitignore` 正確設定
-
-在部署前，務必確認以下檔案**不會**被上傳到 GitHub：
-
-```
-# .gitignore（應包含的內容）
-node_modules/
-dist/
-.env*              ← 保護所有 .env 開頭的檔案（含你的 API Key）
-!.env.example      ← 但允許 .env.example 上傳（範本，無真實 Key）
-.vercel            ← Vercel CLI 產生的暫存設定，不需上傳
-.DS_Store          ← macOS 暫存檔
-```
-
-### 確認 `vercel.json` 存在
-
-Vercel 需要知道如何路由你的請求。請確認專案根目錄有這個檔案：
-
-```json
-{
-  "version": 2,
-  "builds": [
-    {
-      "src": "package.json",
-      "use": "@vercel/static-build",
-      "config": {
-        "distDir": "dist"
-      }
-    },
-    {
-      "src": "api/**/*.ts",
-      "use": "@vercel/node"
-    }
-  ],
-  "routes": [
-    {
-      "src": "/api/(.*)",
-      "dest": "/api/$1.ts"
-    }
-  ]
-}
-```
-
-### 確認 `.env.example` 已更新
-
-更新 `.env.example`，讓其他人知道需要哪些環境變數：
-
-```bash
-# .env.example（提交 Git，無真實值）
-# Gemini 一句話問答 - GEMINI_API_KEY 只存在伺服器端
-# 請複製此檔案為 .env，並填入您的 Gemini API Key
-# 注意：.env 已加入 .gitignore，不會被上傳至 GitHub
-
-GEMINI_API_KEY="請填入您的 Gemini API Key"
-```
-
-### 確認 `package.json` 的 Node.js 版本
-
-確認專案指定了適當的 Node.js 版本（推薦 24+）：
-
-```json
-{
-  "name": "my-serverless-app",
-  "engines": {
-    "node": ">=24.0.0"
-  },
-  ...
-}
-```
-
----
-
-## 方法一：透過 Vercel CLI 部署（手動部署，無 Git 連線）
-
-> **⚠️ 觀念提醒：這是「單次」的手動上傳**  
-> 透過 `vercel --prod` 指令，是將你「目前電腦本機」的專案檔案直接打包上傳到 Vercel。  
-> 這種做法**完全沒有和 GitHub Repo 連線**。如果未來程式碼有任何修改，線上網站不會自動更新，你必須每次都手動再下一次指令才能發布新版本。
-> 
-> （如果你希望 `git push` 後 Vercel 就自動幫你更新，請直接使用下方的 **方法二**！）
-
-### 步驟 1：在終端機執行部署
-
-在專案根目錄執行：
-
-```bash
-vercel --prod
-```
-
-> **💡 `--prod` 是什麼意思？**  
-> - 不加 `--prod`：部署到「預覽環境（Preview）」，每次都有不同的 URL
-> - 加上 `--prod`：部署到「正式環境（Production）」，使用固定的主網址
-
-### 步驟 2：設定 Vercel 環境變數（API Key）
-
-部署完成後，你的網站雖然上線了，但 `GEMINI_API_KEY` 還沒設定到 Vercel 上！  
-Serverless Function 找不到 Key，會回傳 500 錯誤。
-
-執行以下指令，將 API Key 設定到 Vercel：
-
-```bash
-vercel env add GEMINI_API_KEY
-```
-
-CLI 會互動式地詢問：
-
-```
-Vercel CLI
-? What's the value of GEMINI_API_KEY? → 貼上你的 API Key
-? Add GEMINI_API_KEY to which Environments (select multiple)? 
-  → 勾選 Production、Preview、Development（全部勾選）
-```
-
-### 步驟 3：重新部署（讓環境變數生效）
-
-設定完環境變數後，需要重新部署才能讓新設定生效：
-
-```bash
-vercel --prod
-```
-
-### （進階）步驟 4：事後綁定 GitHub Repo（啟動自動部署）
-
-如果在執行完 `vercel --prod` 之後，你改變心意了，希望也能享有後續「只要 `git push` 上去就會自動更新網站」的便利性，你可以隨時手動將專案連結到 GitHub！
-
-請先將目前的程式碼上傳到 GitHub，然後選擇以下其中一種方式：
-
-- **做法 A：透過指令（推薦）**  
-  在專案終端機執行：
-  ```bash
-  vercel git connect
-  ```
-  按照提示選擇你的 GitHub 帳號並授權，就能輕鬆將這份本機專案與 GitHub 綁定。
-
-- **做法 B：從 Vercel 網頁設定**  
-  進入 Vercel Dashboard 點選你的專案 ➔ 點選右上角的 **Settings** ➔ 選擇左側的 **Git** ➔ 在 **Connect to Git** 區域選擇你的 GitHub Repository，點選 Connect 即可。
-
----
+<details>
+<summary>選讀｜透過 GitHub 部署、查看紀錄與設定自動測試</summary>
 
 ## 方法二：透過 GitHub 自動部署（CI/CD，推薦）
 
@@ -433,122 +269,4 @@ jobs:
 
 ---
 
-## 整個學習路徑的總結
-
-恭喜你完成了全部四個範例！回顧一下這個轉換過程：
-
-```
-AI Studio 原始版（不安全）
-│
-│  範例 0：安裝 Vercel CLI，複製原始專案
-│  範例 1：建立 api/gemini.ts，移除前端 SDK，設定 .env
-│  範例 2：修改 App.tsx，改為呼叫 /api/gemini
-│  範例 3：設定 vite.config.ts 的 proxy，本機測試
-│  範例 4：部署到 Vercel，設定雲端環境變數
-│
-Serverless 安全版（完成！）
-```
-
-### 你學會了什麼？
-
-| 技能 | 學習範例 |
-|---|---|
-| Vercel CLI 安裝與使用 | 範例 0 |
-| Serverless Function 概念與撰寫 | 範例 1 |
-| 環境變數的安全管理 | 範例 1 |
-| 前端 fetch API 呼叫自訂端點 | 範例 2 |
-| Vite Dev Server 的 proxy 設定 | 範例 3 |
-| 本機模擬 Serverless 環境 | 範例 3 |
-| 部署到 Vercel 雲端 | 範例 4 |
-| GitHub Actions CI/CD | 範例 4 |
-
----
-
-## 部署後的最佳實踐
-
-### 1. 監控部署狀態
-
-每次 `git push` 到 GitHub 後，Vercel 會自動進行部署。你可以：
-
-```bash
-# 查看部署歷史
-vercel deployments
-
-# 查看即時部署進度
-vercel logs --follow
-```
-
-### 2. 設定部署前檢查（保護 main 分支）
-
-建議在 GitHub 設定 Branch Protection Rule，要求所有 PR 都必須通過 CI 檢查才能合併：
-
-1. 進入 GitHub Repository Settings
-2. 點擊 **Branches**
-3. 在 **Branch protection rules** 點 **Add rule**
-4. Pattern name：填入 `main`
-5. 勾選 **Require status checks to pass before merging**
-6. 選擇 Vercel 的檢查項目
-7. 儲存
-
-這樣可以防止有問題的程式碼被合併到 main 分支。
-
-### 3. 回滾部署
-
-如果部署後發現有嚴重問題，可以快速回滾：
-
-```bash
-# 查看過去的部署
-vercel deployments
-
-# 重新部署舊版本（透過 Vercel Dashboard）
-# Settings → Deployments → 找到要回滾的版本 → Redeploy
-```
-
----
-
-## 整合檢查清單：從本機到上線
-
-```
-✓ 本機開發與測試
-  └─ npm run build 確認編譯無誤
-  └─ npm run lint 確認型別檢查通過
-  └─ vercel dev 確認本機功能正常
-
-✓ 版本控制
-  └─ .gitignore 正確保護敏感檔案
-  └─ git push 上傳到 GitHub main
-
-✓ Vercel 設定
-  └─ Vercel 自動偵測並部署
-  └─ 設定環境變數 GEMINI_API_KEY
-  └─ 觸發重新部署以套用環境變數
-
-✓ 線上測試
-  └─ 訪問 Vercel URL，測試功能
-  └─ 查看 DevTools Network，確認安全性
-  └─ 檢查 Vercel Logs，確認無錯誤
-
-✓ 持續部署
-  └─ 未來 git push 會自動部署
-  └─ 監控部署狀態與日誌
-  └─ 設定 GitHub Branch Protection 保護品質
-```
-
----
-
-## ✅ 本步驟完成確認
-
-- [ ] 已完成部署前的完整檢查清單
-- [ ] 已將程式碼推送到 GitHub
-- [ ] 已在 Vercel 匯入 Repository 並成功部署
-- [ ] 已在 Vercel 設定 `GEMINI_API_KEY` 環境變數
-- [ ] 已觸發重新部署以套用環境變數
-- [ ] 線上網站可以正常呼叫 AI 並顯示回應
-- [ ] 已驗證 DevTools 中看不到 API Key
-- [ ] 已查看過 Vercel Logs，確認函數執行無誤
-- [ ] （可選）已建立 `.github/workflows/ci.yml` 並推送到 GitHub
-- [ ] （可選）已設定 GitHub Branch Protection Rule
-
----
-
-[上一範例：範例 3 - 本機測試與 Vite Proxy 設定](範例3-本機測試與ViteProxy設定.md) | [回到主題](主題.md)
+</details>
