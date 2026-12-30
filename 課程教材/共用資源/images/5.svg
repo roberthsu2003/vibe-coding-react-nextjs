@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1200 645" width="100%" height="100%"
+     preserveAspectRatio="xMidYMid meet"
+     style="background-color: #fff"
+     font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+  <title>誰能看見甲的冷萃？</title>
+  <desc>公開查詢只傳回上架商品，管理操作由資料列層級安全性核對擁有者。</desc>
+  <rect width="100%" height="100%" fill="#FFFFFF" />
+  <text x="44" y="68" font-size="38" font-weight="700" fill="#102d48">誰能看見甲的冷萃？</text>
+  <g transform="translate(44 106)">
+    <rect width="322" height="138" rx="18" fill="#155ab0" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">訪客開啟型錄</text>
+      <text x="161" y="101" font-size="24">/products</text>
+    </g>
+    <path d="M334 69 H380 M367 56 L380 69 367 82" fill="none" stroke="#42596e" stroke-width="5"/>
+  </g>
+  <g transform="translate(439 106)">
+    <rect width="322" height="138" rx="18" fill="#153356" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">公開查詢</text>
+      <text x="161" y="101" font-size="24">catalog()</text>
+    </g>
+    <path d="M334 69 H380 M367 56 L380 69 367 82" fill="none" stroke="#42596e" stroke-width="5"/>
+  </g>
+  <g transform="translate(834 106)">
+    <rect width="322" height="138" rx="18" fill="#087055" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">僅回傳上架品</text>
+      <text x="161" y="101" font-size="24">五欄，不含庫存</text>
+    </g>
+  </g>
+  <g transform="translate(44 281)">
+    <rect width="322" height="138" rx="18" fill="#155ab0" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">甲儲存草稿</text>
+      <text x="161" y="101" font-size="24">/admin</text>
+    </g>
+    <path d="M334 69 H380 M367 56 L380 69 367 82" fill="none" stroke="#42596e" stroke-width="5"/>
+  </g>
+  <g transform="translate(439 281)">
+    <rect width="322" height="138" rx="18" fill="#153356" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">資料列層級安全性</text>
+      <text x="161" y="101" font-size="24">RLS｜符合擁有者</text>
+    </g>
+    <path d="M334 69 H380 M367 56 L380 69 367 82" fill="none" stroke="#42596e" stroke-width="5"/>
+  </g>
+  <g transform="translate(834 281)">
+    <rect width="322" height="138" rx="18" fill="#087055" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">資料庫（Database）</text>
+      <text x="161" y="101" font-size="24">保存甲的草稿</text>
+    </g>
+  </g>
+  <g transform="translate(44 456)">
+    <rect width="322" height="138" rx="18" fill="#155ab0" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">乙嘗試改甲的價格</text>
+      <text x="161" y="101" font-size="24">同一商品編號</text>
+    </g>
+    <path d="M334 69 H380 M367 56 L380 69 367 82" fill="none" stroke="#42596e" stroke-width="5"/>
+  </g>
+  <g transform="translate(439 456)">
+    <rect width="322" height="138" rx="18" fill="#153356" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">擁有者不同</text>
+      <text x="161" y="101" font-size="24">權限檢查未通過</text>
+    </g>
+    <path d="M334 69 H380 M367 56 L380 69 367 82" fill="none" stroke="#42596e" stroke-width="5"/>
+  </g>
+  <g transform="translate(834 456)">
+    <rect width="322" height="138" rx="18" fill="#b32d32" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">拒絕變更</text>
+      <text x="161" y="101" font-size="24">影響零筆</text>
+    </g>
+  </g>
+</svg>

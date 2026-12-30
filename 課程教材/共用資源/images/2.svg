@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1200 470" width="100%" height="100%"
+     preserveAspectRatio="xMidYMid meet"
+     style="background-color: #fff"
+     font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+  <title>四件商品，兩種庫存問題</title>
+  <desc>同一份庫存資料分別用於加總與篩選。</desc>
+  <rect width="100%" height="100%" fill="#FFFFFF" />
+  <text x="44" y="68" font-size="38" font-weight="700" fill="#102d48">四件商品，兩種庫存問題</text>
+  <g transform="translate(44 106)">
+    <rect width="322" height="138" rx="18" fill="#155ab0" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">products.json</text>
+      <text x="161" y="101" font-size="24">庫存 8、3、5、2</text>
+    </g>
+    <path d="M334 69 H380 M367 56 L380 69 367 82" fill="none" stroke="#42596e" stroke-width="5"/>
+  </g>
+  <g transform="translate(439 106)">
+    <rect width="322" height="138" rx="18" fill="#153356" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">report.js 加總</text>
+      <text x="161" y="101" font-size="24">8 + 3 + 5 + 2</text>
+    </g>
+    <path d="M334 69 H380 M367 56 L380 69 367 82" fill="none" stroke="#42596e" stroke-width="5"/>
+  </g>
+  <g transform="translate(834 106)">
+    <rect width="322" height="138" rx="18" fill="#087055" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">庫存合計</text>
+      <text x="161" y="101" font-size="24">18 件</text>
+    </g>
+  </g>
+  <g transform="translate(44 281)">
+    <rect width="322" height="138" rx="18" fill="#155ab0" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">補貨門檻</text>
+      <text x="161" y="101" font-size="24">低於 5 件才補貨</text>
+    </g>
+    <path d="M334 69 H380 M367 56 L380 69 367 82" fill="none" stroke="#42596e" stroke-width="5"/>
+  </g>
+  <g transform="translate(439 281)">
+    <rect width="322" height="138" rx="18" fill="#153356" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">report.js 篩選</text>
+      <text x="161" y="101" font-size="24">留下 3 和 2</text>
+    </g>
+    <path d="M334 69 H380 M367 56 L380 69 367 82" fill="none" stroke="#42596e" stroke-width="5"/>
+  </g>
+  <g transform="translate(834 281)">
+    <rect width="322" height="138" rx="18" fill="#087055" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">補貨清單</text>
+      <text x="161" y="101" font-size="24">拿鐵、三明治</text>
+    </g>
+  </g>
+</svg>

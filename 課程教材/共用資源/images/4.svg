@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1200 470" width="100%" height="100%"
+     preserveAspectRatio="xMidYMid meet"
+     style="background-color: #fff"
+     font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+  <title>Next.js 型錄與試填表單</title>
+  <desc>商品頁只傳公開欄位，試填表單送往伺服器驗證但不寫入。</desc>
+  <rect width="100%" height="100%" fill="#FFFFFF" />
+  <text x="44" y="68" font-size="38" font-weight="700" fill="#102d48">Next.js 型錄與試填表單</text>
+  <g transform="translate(44 106)">
+    <rect width="322" height="138" rx="18" fill="#155ab0" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">開啟商品頁</text>
+      <text x="161" y="101" font-size="24">/products</text>
+    </g>
+    <path d="M334 69 H380 M367 56 L380 69 367 82" fill="none" stroke="#42596e" stroke-width="5"/>
+  </g>
+  <g transform="translate(439 106)">
+    <rect width="322" height="138" rx="18" fill="#153356" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">伺服器元件</text>
+      <text x="161" y="101" font-size="24">Server Component</text>
+    </g>
+    <path d="M334 69 H380 M367 56 L380 69 367 82" fill="none" stroke="#42596e" stroke-width="5"/>
+  </g>
+  <g transform="translate(834 106)">
+    <rect width="322" height="138" rx="18" fill="#087055" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">瀏覽器搜尋</text>
+      <text x="161" y="101" font-size="24">紅茶 40 元</text>
+    </g>
+  </g>
+  <g transform="translate(44 281)">
+    <rect width="322" height="138" rx="18" fill="#155ab0" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">管理頁試填</text>
+      <text x="161" y="101" font-size="24">價格為負數</text>
+    </g>
+    <path d="M334 69 H380 M367 56 L380 69 367 82" fill="none" stroke="#42596e" stroke-width="5"/>
+  </g>
+  <g transform="translate(439 281)">
+    <rect width="322" height="138" rx="18" fill="#153356" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">伺服器動作</text>
+      <text x="161" y="101" font-size="24">Server Action</text>
+    </g>
+    <path d="M334 69 H380 M367 56 L380 69 367 82" fill="none" stroke="#42596e" stroke-width="5"/>
+  </g>
+  <g transform="translate(834 281)">
+    <rect width="322" height="138" rx="18" fill="#b32d32" />
+    <g text-anchor="middle" fill="white">
+      <text x="161" y="56" font-size="26" font-weight="700">拒絕輸入</text>
+      <text x="161" y="101" font-size="24">不寫入商品</text>
+    </g>
+  </g>
+</svg>

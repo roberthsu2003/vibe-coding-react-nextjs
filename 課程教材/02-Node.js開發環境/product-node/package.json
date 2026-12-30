@@ -1,0 +1,12 @@
+{
+  "name": "product-node",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "report": "node index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "picocolors": "^1.1.1"
+  }
+}
