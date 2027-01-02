@@ -1,159 +1,131 @@
-# 範例 6：Supabase Database — 關聯式資料庫整合
+# 範例 6｜從 Supabase 讀取店內公告
 
-## 目標
+店長每天要更新公告，不可能每次都請人改程式。本章把公告放進資料庫，網站每次開啟都讀最新內容。
 
-學會使用 **Supabase Database**（基於 PostgreSQL 的強大開源 Firebase 替代品）：
-1. **建立 Supabase 專案與資料表**：在雲端建立 PostgreSQL 資料庫。
-2. **在 Next.js 中連線**：使用 Server Component 安全地讀取資料。
-3. **體驗 RLS (Row Level Security)**：了解 Supabase 基本的安全機制。
+**開始前要有**　完成範例 1，並讀過[資料表與權限](../../../05-Supabase與會員系統/README.md)。
 
----
+**本章位置**　`src/lib/supabase.ts` 與 `src/app/notes/page.tsx`
 
-## 背景知識：為什麼選擇 Supabase？
+## 你要懂的 20%
 
-在 Next.js 生態系中，雖然有很多資料庫選擇（如 Vercel Postgres, PlanetScale），但 **Supabase** 因為以下特點非常受歡迎：
-- **PostgreSQL 核心**：支援強大的關聯式資料查詢。
-- **內建 API**：不用自己寫後端 API，Supabase 自動為你的資料表產生 REST API 與 GraphQL。
-- **一站式服務**：包含 Database, Auth, Storage, Edge Functions，非常適合全端開發。
+這個練習只有一張表、一條規則：**所有人可以讀，沒有人可以從網站寫入**。
 
----
+資料列層級安全性（Row Level Security，RLS）像門禁。開啟之後，沒有寫規則的動作一律禁止。所以只要寫「可以讀」，新增、修改、刪除就自動關閉。
 
-## 步驟 1：透過 Vercel 建立 Supabase 專案與資料表
+| 環境變數 | 可以出現在瀏覽器嗎 |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | 可以，這是專案網址 |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 可以，它受到 RLS 限制 |
+| `service_role` 或 `sb_secret_` 開頭的金鑰 | **絕對不行**，它會跳過所有規則 |
 
-身為 Vercel 的深度整合夥伴，我們**不需要**手動去 Supabase 註冊和複製密鑰，一切都可以在 Vercel 介面內完成！
+## 由你親手完成
 
-1. **進入 Vercel 專案**：打開 [vercel.com](https://vercel.com) 並進入你的專案。
-2. **透過 Marketplace 安裝 Supabase**：
-   - 點選頂部選單的 **Storage**，點選 **Create Database**。
-   - 選擇 **Browse Marketplace**，找到 **Supabase** 並點選 **Add Integration**。
-   - 授權綁定你的 Vercel 帳號與當前專案。
-3. **在 Vercel 內建立 Supabase 專案**：
-   - 在整合畫面上，選擇 **Create a new project**。
-   - 取名（例如 `nextjs-demo`），設定密碼（**請務必記住這組密碼**），Region 選擇靠近你的地區（例如 `Tokyo`）。
-   - 點選建立。Vercel 會自動幫你把 `NEXT_PUBLIC_SUPABASE_URL` 與 `NEXT_PUBLIC_SUPABASE_ANON_KEY` 等環境變數寫入專案中！
-4. **拉取環境變數到本機**：
-   - 回到本機終端機執行：
-     ```bash
-     vercel env pull .env.local
-     ```
-5. **前往 Supabase Studio 建立資料表**：
-   - 從 Vercel 的 Storage 頁面點擊你的 Supabase 資料庫，會自動跳轉進入 **Supabase Studio (管理後台)**。
-   - 點選左側的 **Table Editor** -> **Create a new table**。
-   - Name 輸入 `messages`，勾選 **Enable Row Level Security (RLS)**。
-   - 新增一個欄位：Name 為 `content`，Type 為 `text`，點選 **Save**。
-   - 點選 **Insert row** 新增一筆假資料（例如 "Hello Supabase via Vercel!"）。
+1. 在 Supabase 建立**獨立的測試專案**，不要使用第 5 階段的商品專案。
+2. 先讀過下面的 SQL，確認看得懂，再到 `SQL Editor` 按 `Run`。
 
----
+```sql
+create table public.notes (
+  id bigint generated always as identity primary key,
+  content text not null check (char_length(content) between 1 and 200)
+);
 
-## 步驟 2：設定 RLS (Row Level Security)
+alter table public.notes enable row level security;
+grant select on public.notes to anon, authenticated;
 
-因為我們勾選了 RLS，預設情況下「沒有任何人可以讀取或寫入資料」。為了教學方便，我們先開放「所有人都可以讀取」。
+create policy notes_read on public.notes
+  for select to anon, authenticated using (true);
 
-1. 點選左側選單的 **Authentication** -> **Policies**。
-2. 在 `messages` 資料表旁點選 **New Policy**。
-3. 選擇 **Get started quickly** -> **Enable read access for everyone**。
-4. 點選 **Save policy**。
-
----
-
-## 步驟 3：安裝 Supabase 客戶端套件
-
-因為在步驟 1 我們已經透過 `vercel env pull` 自動把 `NEXT_PUBLIC_SUPABASE_URL` 與 `NEXT_PUBLIC_SUPABASE_ANON_KEY` 下載到 `.env.local` 中，所以我們不需要再手動去複製密鑰。
-
-現在只需要安裝 Supabase 的官方套件即可：
-
-```bash
-npm install @supabase/supabase-js
+insert into public.notes (content) values ('新品上市'), ('明天公休');
 ```
 
----
+3. 執行 `npm install @supabase/supabase-js`。
+4. 從專案的 `Connect` 複製網址和可公開金鑰，填入 `.env.local`：
 
-## 步驟 4：建立 Supabase 連線工具 (`src/lib/supabase.ts`)
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=你的專案網址
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=你的可公開金鑰
+```
 
-在 `src/lib/` 資料夾下建立 `supabase.ts`：
+5. 重新啟動 `npm run dev`。
 
-```typescript
-// src/lib/supabase.ts
+## 交給 AI 的 80%
+
+```text
+Supabase 有一張 notes 表，欄位是 id 和 content，只開放讀取。
+我已安裝 @supabase/supabase-js 並設定環境變數，請不要讀取 .env.local。
+1. 新增 src/lib/supabase.ts，匯出 createDb()，
+   使用 NEXT_PUBLIC_SUPABASE_URL 和 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY。
+2. 新增 src/app/notes/page.tsx，這是 Server Component，每次開啟都重新讀取。
+   依 id 由新到舊顯示。讀取失敗和沒有公告要顯示不同文字。
+不要加入新增或刪除功能。
+```
+
+## 你來驗收
+
+| 操作 | 應看到 |
+| --- | --- |
+| 開啟 `/notes` | 「明天公休」在「新品上市」上面 |
+| 在 Supabase 的 Table Editor 新增「咖啡第二杯半價」，重新整理 | 新公告出現在最上面 |
+| 在 Table Editor 刪除全部公告 | 「目前沒有公告」 |
+| 暫時把網址改錯並重新啟動 | 「公告暫時無法讀取」，改回後恢復 |
+
+通過後提交「從資料庫讀取公告」。
+
+**不對時這樣說**　「頁面顯示目前沒有公告，但 Table Editor 看得到資料。請說明如何檢查 RLS 的讀取政策，只給我查詢用的 SQL，不要關閉 RLS。」
+
+## 換你試試
+
+請 AI 在頁面暫時加一段新增公告的程式，按下後觀察錯誤，再復原。應該看到權限不足的錯誤，資料表沒有增加。
+
+## 確認你懂了
+
+可公開金鑰會出現在瀏覽器，為什麼仍然安全？
+
+<details>
+<summary>看答案</summary>
+
+它只代表「一般訪客」，能做什麼由 RLS 決定。這張表只開放讀取，所以拿到金鑰也不能寫入。如果沒有開啟 RLS，它就不安全了。
+
+</details>
+
+## 卡住時對照
+
+先試著請 AI 修正，仍無法通過驗收再打開。
+
+<details>
+<summary>參考程式｜src/lib/supabase.ts</summary>
+
+```ts
 import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-
-// 建立並匯出 Supabase 客戶端
-export const supabase = createClient(supabaseUrl, supabaseKey)
-```
-
----
-
-## 步驟 5：在 Server Component 讀取資料
-
-建立 `src/app/messages/page.tsx`：
-
-```typescript
-// src/app/messages/page.tsx
-import { supabase } from '@/lib/supabase'
-
-// 強制重新抓取，不快取
-export const revalidate = 0
-
-export default async function MessagesPage() {
-  // 1. 從 Supabase 的 messages 資料表讀取資料
-  // select('*') 代表選取所有欄位，order 依照建立時間遞減排序
-  const { data: messages, error } = await supabase
-    .from('messages')
-    .select('*')
-    .order('created_at', { ascending: false })
-
-  if (error) {
-    return <div className="text-red-500 p-4">讀取失敗：{error.message}</div>
-  }
-
-  // 2. 渲染 UI
-  return (
-    <main className="min-h-screen p-8 bg-gray-50">
-      <div className="max-w-2xl mx-auto bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h1 className="text-2xl font-bold text-gray-800 mb-6">留言板 (Supabase Database)</h1>
-
-        {messages?.length === 0 ? (
-          <p className="text-gray-500">目前沒有任何留言。</p>
-        ) : (
-          <ul className="space-y-4">
-            {messages?.map((msg) => (
-              <li key={msg.id} className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-                <p className="text-gray-700">{msg.content}</p>
-                <p className="text-xs text-gray-400 mt-2">
-                  {new Date(msg.created_at).toLocaleString()}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </main>
-  )
+export function createDb() {
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!)
 }
 ```
 
----
+</details>
 
-## 如何測試是否成功？
+<details>
+<summary>參考程式｜src/app/notes/page.tsx</summary>
 
-1. **啟動開發伺服器**：`npm run dev`
-2. **打開頁面**：前往 `http://localhost:3000/messages`。
-3. **驗證結果**：你應該會看到畫面上顯示你在 Supabase 後台新增的那筆「Hello Supabase!」資料。
-4. **即時測試**：回到 Supabase 後台的 Table Editor，再新增一筆資料，然後重新整理你的本地網頁，新資料應該會立刻出現！
+```tsx
+import { createDb } from '@/lib/supabase'
 
----
+export const dynamic = 'force-dynamic'
 
-## ✅ 本步驟完成確認
+export default async function NotesPage() {
+  const { data, error } = await createDb().from('notes')
+    .select('id, content').order('id', { ascending: false })
+  if (error) return <main className="p-8">公告暫時無法讀取</main>
+  return <main className="p-8">
+    <h1 className="text-2xl font-bold">店內公告</h1>
+    {data.length ? <ul>{data.map(n => <li key={n.id}>{n.content}</li>)}</ul>
+      : <p>目前沒有公告</p>}
+  </main>
+}
+```
 
-- [ ] 已在 Supabase 建立專案與 `messages` 資料表。
-- [ ] 已開啟 RLS 並設定允許所有人讀取的 Policy。
-- [ ] 已將 `URL` 與 `ANON_KEY` 加入 `.env.local`。
-- [ ] 頁面 `/messages` 能夠成功顯示資料庫中的資料。
+</details>
 
----
-
-[上一範例：範例 5 - Upstash Redis](範例5-UpstashRedis計數與限流.md) | [下一步：範例 7 - Supabase Storage](範例7-SupabaseStorage.md)
-
-[返回A-伺服器端與API](../README.md)
+[上一篇｜範例 5](範例5-UpstashRedis計數與限流.md) · [返回單元](主題.md) · [下一篇｜範例 7](範例7-SupabaseStorage.md)

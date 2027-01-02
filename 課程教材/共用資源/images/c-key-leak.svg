@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>金鑰放錯地方，每個人都看得到</title>
+<desc>打包時把金鑰寫進網頁檔會外洩，改由伺服器函式讀取則不會。</desc>
+<defs><marker id="hb32d32" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b32d32"/></marker><marker id="h155ab0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#155ab0"/></marker><marker id="h713fa1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#713fa1"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">金鑰放錯地方，每個人都看得到</text>
+<text x="44" y="118" font-size="26" font-weight="700" fill="#b32d32">原本：打包時寫進網頁</text>
+<rect x="44" y="138" width="210" height="100" rx="14" fill="#42596e" stroke="#42596e" stroke-width="2"/>
+<text x="149" y="182" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">.env</text>
+<text x="149" y="214" font-size="22" fill="#fff" text-anchor="middle">金鑰</text>
+<path d="M266 188H344" fill="none" stroke="#b32d32" stroke-width="4" marker-end="url(#hb32d32)"/>
+<rect x="356" y="138" width="300" height="100" rx="14" fill="#b32d32" stroke="#b32d32" stroke-width="2"/>
+<text x="506" y="182" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">網頁檔 dist</text>
+<text x="506" y="214" font-size="22" fill="#fff" text-anchor="middle">金鑰變成文字</text>
+<path d="M656 188H754" fill="none" stroke="#b32d32" stroke-width="4" marker-end="url(#hb32d32)"/>
+<rect x="766" y="138" width="390" height="100" rx="14" fill="#fbeaea" stroke="#b32d32" stroke-width="2"/>
+<text x="961" y="182" font-size="26" font-weight="700" fill="#b32d32" text-anchor="middle">任何訪客</text>
+<text x="961" y="214" font-size="22" fill="#102d48" text-anchor="middle">打開原始碼就能搜尋</text>
+<path d="M44 274H1156" stroke="#b9c6d2" stroke-width="3" stroke-dasharray="10 8"/>
+<text x="44" y="324" font-size="26" font-weight="700" fill="#087055">改寫後：只有伺服器函式讀取</text>
+<rect x="44" y="346" width="210" height="110" rx="14" fill="#e8f0fb" stroke="#155ab0" stroke-width="2"/>
+<text x="149" y="395" font-size="26" font-weight="700" fill="#155ab0" text-anchor="middle">網頁檔</text>
+<text x="149" y="427" font-size="22" fill="#102d48" text-anchor="middle">沒有金鑰</text>
+<path d="M266 401H344" fill="none" stroke="#155ab0" stroke-width="4" marker-end="url(#h155ab0)"/>
+<text x="305" y="384" font-size="20" font-weight="700" fill="#155ab0" text-anchor="middle">問題</text>
+<rect x="356" y="346" width="300" height="110" rx="14" fill="#087055" stroke="#087055" stroke-width="2"/>
+<text x="506" y="395" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">api/gemini.ts</text>
+<text x="506" y="427" font-size="22" fill="#fff" text-anchor="middle">執行時才讀金鑰</text>
+<path d="M656 401H754" fill="none" stroke="#713fa1" stroke-width="4" marker-end="url(#h713fa1)"/>
+<rect x="766" y="346" width="390" height="110" rx="14" fill="#f2ebf8" stroke="#713fa1" stroke-width="2"/>
+<text x="961" y="411" font-size="26" font-weight="700" fill="#713fa1" text-anchor="middle">Gemini</text>
+</svg>

@@ -1,203 +1,152 @@
-# 範例 3：設定 Vite 代理與前端介面實作
+# 範例 3｜做出提問畫面
 
-## 目標
+後端已經會回答，接著讓店員不必打開 Postman 也能使用。
 
-前面我們已經把後端準備好了，現在要來寫前端（React）了！
+**開始前要有**　完成範例 2。沒有金鑰也能做，會看到「服務尚未設定」。
 
-你可能會想：我是不是直接在 React 用 `fetch('http://localhost:3000/api/chat')` 就好？
-答案是：**不行**。因為你的 React 是開在前端開發伺服器（通常是 `http://localhost:5173`），所以如果你去打 `http://localhost:3000`，馬上會踩到前端最常見的**地雷 —— CORS（跨域請求阻擋）**。
+**本章位置**　`vite.config.ts` 與 `src/App.tsx`
 
-因此，我們要設定 Vite 的 `proxy`（代理），讓 Vite 開發伺服器收到 `/api` 開頭的請求時，幫我們「轉交」給在 `3000` port 上的 Express 伺服器。對瀏覽器來說，它以為前端程式跟 API 都在同一個原本（`5173`），CORS 就奇蹟般地消失了！
+## 你要懂的 20%
 
----
+前端呼叫 `/api/chat` 時不寫完整網址。開發時由 Vite 代理轉送，正式環境由同一個伺服器接收，程式都不必修改。
 
-## 步驟 1：修改 vite.config.ts 設定 Proxy
+呼叫外部服務可能要等好幾秒，所以畫面要準備四種樣子：
 
-請打開專案根目錄下的 `vite.config.ts`，並修改成如下設定：
+| 狀態 | 畫面 |
+| --- | --- |
+| 還沒送出 | 可以輸入 |
+| 等待中 | 按鈕停用，顯示「等待回答」 |
+| 成功 | 顯示回答 |
+| 失敗 | 顯示原因，輸入的文字還在 |
 
-```typescript
+**看懂這幾行**
+
+```tsx
+setBusy(true)
+try {
+  const response = await fetch('/api/chat', { … })
+  if (response.ok) setReply(data.text)
+  else setError(data.error)
+} catch {
+  setError('無法連線，請確認後端已啟動')
+} finally {
+  setBusy(false)
+}
+```
+
+- `response.ok` 為否時，後端有回應，但沒有成功。
+- `catch` 負責完全連不上的情況。
+- `finally` 不論成敗都會執行，按鈕一定會恢復。
+
+## 交給 AI 的 80%
+
+```text
+1. 在 vite.config.ts 加入代理，把 /api 轉送到 http://localhost:3000，保留 react 外掛。
+2. 改寫 src/App.tsx，做出「一句話問答」：
+   多行輸入欄最多 500 字，空白時不能送出。
+   用 POST 呼叫 /api/chat，送出 { message }。
+   等待時停用按鈕，避免重複送出。
+   分開顯示回答和錯誤，失敗時保留原本的問題。
+   無法連線時提示「無法連線，請確認後端已啟動」。
+前端不可以引用 @google/genai，也不可以出現金鑰名稱。
+```
+
+## 你來驗收
+
+| 操作 | 應看到 |
+| --- | --- |
+| 執行 `npm run dev:all`，開啟 5173 的網址 | 看到提問畫面 |
+| 輸入「什麼是庫存？」並送出 | 按鈕停用，接著出現回答 |
+| 查看網路面板的 `/api/chat` | 請求只有問題，沒有金鑰 |
+| 只輸入空白 | 按鈕不能按 |
+| 只執行 `npm run dev`，再送出問題 | 顯示錯誤，問題文字還在，按鈕恢復 |
+
+通過後提交「加入提問畫面」。
+
+**不對時這樣說**　「後端關閉時按鈕一直停在等待回答。請檢查錯誤發生時有沒有執行 setBusy(false)，並處理回應不是 JSON 的情況。」
+
+## 換你試試
+
+請 AI 加入「換一個問題」按鈕，同時清空問題、回答和錯誤。等待中不能按。
+
+## 確認你懂了
+
+使用者連按三次送出會發生什麼事？本章怎麼避免？
+
+<details>
+<summary>看答案</summary>
+
+可能送出三次請求，花三次費用，較慢的回答還會蓋掉較新的。等待時停用按鈕，就只會送出一次。
+
+</details>
+
+## 卡住時對照
+
+先試著請 AI 修正，仍無法通過驗收再打開。
+
+<details>
+<summary>參考程式｜src/App.tsx</summary>
+
+```tsx
+import { useState, type FormEvent } from 'react'
+
+export default function App() {
+  const [message, setMessage] = useState('')
+  const [reply, setReply] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function send(event: FormEvent) {
+    event.preventDefault()
+    setBusy(true)
+    setReply('')
+    setError('')
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message })
+      })
+      const data = await response.json()
+      if (response.ok) setReply(data.text)
+      else setError(data.error)
+    } catch {
+      setError('無法連線，請確認後端已啟動')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <main>
+    <h1>一句話問答</h1>
+    <form onSubmit={send}>
+      <textarea aria-label="問題" maxLength={500} value={message}
+        onChange={e => setMessage(e.target.value)} />
+      <button disabled={busy || !message.trim()}>
+        {busy ? '等待回答' : '送出'}
+      </button>
+    </form>
+    <p role="alert">{error}</p>
+    <p>{reply}</p>
+  </main>
+}
+```
+
+</details>
+
+<details>
+<summary>參考程式｜vite.config.ts</summary>
+
+```ts
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  server: {
-    // 增加這裡的 proxy 區塊！
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3000', // 你的 Express 後端網址
-        changeOrigin: true,
-      }
-    }
-  }
+  server: { proxy: { '/api': 'http://localhost:3000' } }
 })
 ```
 
-加了這段之後，當我們的 React 程式執行 `fetch('/api/chat')` 的時候，Vite 會乖乖把它送到 `http://localhost:3000/api/chat` 去。
+</details>
 
----
-
-## 步驟 2：實作前端的 AI 聊天畫面
-
-現在打開 `src/App.tsx`，我們要將原本的假畫面換成一個真正會發送資料到後端的聊天介面。
-
-請**完全覆蓋** `src/App.tsx` 的程式碼：
-
-```tsx
-import { useState } from 'react'
-import './App.css'
-
-function App() {
-  const [inputText, setInputText] = useState('');
-  const [reply, setReply] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!inputText.trim()) return;
-
-    setIsLoading(true);
-    setErrorMsg(null);
-    setReply(null);
-
-    try {
-      // 這裡最重要！注意我們不是打 http://localhost:3000
-      // 而是直接打 '/api/chat'，然後讓 Vite Proxy 幫我們轉發
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ message: inputText }),
-      });
-
-      if (!response.ok) {
-        throw new Error('伺服器回應發生錯誤！');
-      }
-
-      const data = await response.json();
-      setReply(data.text);
-
-    } catch (err: any) {
-      setErrorMsg(err.message || '發生未知的錯誤。');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  return (
-    <div className="app-container">
-      <h1>Gemini 一句話問答</h1>
-      <p>完全由我們自己的 Express 後端代為呼叫 API，前端看不見金鑰！</p>
-
-      <form onSubmit={handleSubmit} className="chat-form">
-        <textarea
-          placeholder="請輸入你想問 Gemini 的問題..."
-          value={inputText}
-          onChange={(e) => setInputText(e.target.value)}
-          disabled={isLoading}
-        />
-        <button type="submit" disabled={isLoading || !inputText.trim()}>
-          {isLoading ? '處理中...' : '送出'}
-        </button>
-      </form>
-
-      {errorMsg && <div className="error-box">{errorMsg}</div>}
-
-      {reply && (
-        <div className="reply-box">
-          <p><strong>Gemini 回覆：</strong></p>
-          <p>{reply}</p>
-        </div>
-      )}
-    </div>
-  )
-}
-
-export default App
-```
-
----
-
-## 步驟 3：加上一點 CSS 樣式 (選修)
-
-如果想要畫面好看一點，請將 `src/App.css` 的內容替換成：
-
-```css
-.app-container {
-  max-width: 600px;
-  margin: 2rem auto;
-  padding: 1.5rem;
-  font-family: sans-serif;
-}
-
-.chat-form textarea {
-  width: 100%;
-  height: 100px;
-  padding: 0.75rem;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  margin-bottom: 1rem;
-  resize: vertical;
-  font-size: 1rem;
-}
-
-.chat-form button {
-  padding: 0.75rem 1.5rem;
-  background-color: #3b82f6;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 1rem;
-}
-
-.chat-form button:disabled {
-  background-color: #94a3b8;
-  cursor: not-allowed;
-}
-
-.reply-box {
-  margin-top: 2rem;
-  padding: 1rem;
-  background-color: #f8fafc;
-  border-left: 4px solid #3b82f6;
-  border-radius: 4px;
-}
-
-.error-box {
-  margin-top: 2rem;
-  padding: 1rem;
-  background-color: #fef2f2;
-  color: #ef4444;
-  border: 1px solid #fca5a5;
-  border-radius: 4px;
-}
-```
-
----
-
-## 步驟 4：怎麼跑起來同時測試？
-
-重點來了，現在我們要讓兩包伺服器「同時」跑起來：
-1. Vite 負責提供開發階段的 React 畫面（Port `5173`）
-2. Express 負責提供 API Proxy 服務（Port `3000`）
-
-你必須開**兩個**終端機：
-- 終端機 A：`npm run dev:server` (負責後端)
-- 終端機 B：`npm run dev` (負責前端)
-
-然後打開 `http://localhost:5173`，輸入問題按下送出，你就會看到完美的 BFF 運作畫面了！
-
-不過... 每次都要開兩個終端機實在太麻煩了，對吧？
-而且如果我們要把這個專案丟上雲端，我們該怎麼打指令？
-
-不用擔心，在下一個範例中，我們會教你如何用**一個終端機**搞定這件事！
-
----
-
-[下一範例：範例 4 - 編譯整合與雲端部署準備](範例4-編譯整合與雲端部署準備.md)
-
-[返回B-獨立後端](../README.md)
+[上一篇｜範例 2](範例2-串接GeminiAPI與保護金鑰.md) · [返回單元](主題.md) · [下一篇｜範例 4](範例4-編譯整合與雲端部署準備.md)

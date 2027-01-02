@@ -1,159 +1,155 @@
-# 範例 7：Supabase Storage — 雲端檔案儲存
+# 範例 7｜用規則管理上傳的圖片
 
-## 目標
+範例 4 由伺服器程式負責把關。本章改用 Supabase 儲存空間，把規則直接寫在資料庫，並整合前面學過的檢查。
 
-學會使用 **Supabase Storage**（類似 Vercel Blob 或 AWS S3 的雲端儲存空間）：
-1. **建立 Storage Bucket**：在 Supabase 後台建立儲存桶。
-2. **在 Next.js 實作上傳**：使用 Server Actions (或 API Route) 上傳檔案。
-3. **取得公開網址**：上傳成功後取得圖片的 Public URL 並顯示。
+**開始前要有**　完成範例 6，繼續使用同一個測試專案。
 
----
+**本章位置**　`src/app/upload-supabase/` 的 `actions.ts` 與 `page.tsx`
 
-## 背景知識：Supabase Storage vs Vercel Blob
+## 你要懂的 20%
 
-在前面的「範例 4」中我們學過 Vercel Blob。兩者都可以用來儲存使用者的圖片或檔案。
-- **Vercel Blob**：設定超簡單（免設定 Bucket），完全整合 Vercel 生態系，適合輕量級應用。
-- **Supabase Storage**：適合「本身就已經使用 Supabase Database」的專案。它與資料庫（PostgreSQL）深度整合，你可以利用 RLS (Row Level Security) 來控制「誰可以下載這張圖片」，適合更複雜的權限控管。
+檔案儲存（Storage）裡的每個分區叫儲存桶（Bucket）。它有兩道關卡：
 
----
+1. **儲存桶設定**：限制檔案大小和類型。
+2. **政策（Policy）**：決定誰能對哪個儲存桶做什麼，寫法和資料表的 RLS 相同。
 
-## 步驟 1：建立 Supabase Storage Bucket
+畫面使用 `useActionState`，把伺服器動作（Server Action）的結果帶回表單。這和第 4 階段表單驗證的做法相同。
 
-因為我們在範例 6 已經透過 Vercel 建立了 Supabase 專案，現在可以直接從 Vercel 進入它的管理後台：
-
-1. 在 Vercel 專案的 **Storage** 頁面，點擊你的 Supabase 資料庫，會自動進入 **Supabase Studio**。
-2. 點選左側選單的 **Storage**。
-3. 點選 **New Bucket**。
-4. Name 輸入 `avatars`。
-5. **重要：** 勾選 **Public bucket**（這代表上傳到這個 Bucket 的檔案，所有人都可以透過網址看到，適合做大頭貼或公開圖片）。
-6. 點選 **Save**。
-
----
-
-## 步驟 2：設定 Storage 的 Security Policies
-
-就算是 Public Bucket，預設也「不能隨便上傳」，我們必須開放上傳權限：
-
-1. 在 Storage 頁面，點選左側選單的 **Policies**。
-2. 找到 `avatars` bucket，在 `Configuration` 區塊點選 **New Policy**。
-3. 選擇 **Get started quickly** -> **Enable insert for anyone** (允許任何人上傳) 或 **Enable insert for authenticated users only** (如果你有做登入)。
-   *為了教學方便測試，我們選擇 **Enable insert for anyone**（注意：實務上應該限制登入者才能上傳）。*
-4. 點選 **Save policy**。
-
----
-
-## 步驟 3：在 Next.js 實作圖片上傳 (Server Action)
-
-我們將利用 React 的 **Server Action** 來處理表單上傳。不需要寫 `/api` 路由！
-
-建立或修改 `src/app/upload-supabase/page.tsx`：
+**看懂這幾行**
 
 ```tsx
-// src/app/upload-supabase/page.tsx
-import { supabase } from '@/lib/supabase'
-import { revalidatePath } from 'next/cache'
+const [state, action, pending] = useActionState(upload, {})
+```
 
-// 這是一個 Server Action (伺服器動作)
-async function uploadFile(formData: FormData) {
-  'use server' // 標記這段程式碼只在伺服器端執行
+- `state` 是上一次的結果，例如錯誤訊息或圖片網址。
+- `action` 交給表單使用。
+- `pending` 表示正在處理，可以用來停用按鈕。
 
-  // 1. 從 FormData 取得檔案
-  const file = formData.get('file') as File
-  if (!file || file.size === 0) {
-    return { error: '請選擇一個檔案' }
+## 由你親手完成
+
+1. 在 `Storage` 建立公開的儲存桶 `menu-photos`，檔案上限設為 1 MB，允許類型填 `image/png, image/jpeg`。
+2. 讀過下面的 SQL，確認它只允許「新增」，再按 `Run`。
+
+```sql
+create policy menu_photo_practice on storage.objects
+  for insert to anon
+  with check (bucket_id = 'menu-photos');
+```
+
+> **這條規則允許沒有登入的人上傳，只供短時間練習。** 驗收後立刻執行 `drop policy menu_photo_practice on storage.objects;` 刪除它。
+
+## 交給 AI 的 80%
+
+```text
+沿用 src/lib/supabase.ts 的 createDb()，新增 src/app/upload-supabase：
+1. actions.ts：Server Action upload，接收表單欄位 photo。
+   只接受 1 MB 內的 PNG、JPEG，檔名用隨機 UUID。
+   上傳到 menu-photos，成功回傳 { url }，失敗回傳 { error }。
+2. page.tsx：用 useActionState 顯示錯誤、上傳中狀態和查看照片的連結。
+不要使用 service_role 金鑰，也不要更改資料庫政策。
+```
+
+## 你來驗收
+
+| 操作 | 應看到 |
+| --- | --- |
+| 上傳一張小的 PNG | 出現「查看照片」，點開能看到 |
+| 選一張超過 1 MB 的照片 | 顯示大小限制，儲存桶沒有新檔案 |
+| 在 Storage 頁面查看檔名 | 是亂數名稱，不是原本的檔名 |
+| 刪除練習政策後再上傳 | 顯示上傳失敗 |
+| 再次點開先前的照片 | 仍然看得到，因為儲存桶是公開的 |
+
+通過後提交「加入圖片上傳與權限規則」，再清除測試照片。
+
+**不對時這樣說**　「上傳一直失敗。請列出檢查順序：儲存桶名稱、檔案類型與大小、政策對象是不是 anon。不要建議我關閉 RLS 或改用 service_role。」
+
+## 換你試試
+
+比較範例 4 和範例 7，請填完這張表：
+
+| 比較 | Vercel Blob | Supabase Storage |
+| --- | --- | --- |
+| 誰負責檢查權限 |  |  |
+| 適合已經使用哪個服務的作品 |  |  |
+
+<details>
+<summary>核對想法</summary>
+
+Blob 主要由你的伺服器程式檢查，適合只用 Vercel 的作品。Supabase 可以用政策檢查，適合已經有 Supabase 會員與資料表的作品。
+
+</details>
+
+## 確認你懂了
+
+刪除上傳政策後，為什麼舊照片還能開啟？
+
+<details>
+<summary>看答案</summary>
+
+政策管的是上傳。讀取由「公開儲存桶」決定，只要儲存桶是公開的，有網址就能看。需要限制讀取時，要使用私人儲存桶，做法在[選修 D](../../D-Supabase進階/README.md)。
+
+</details>
+
+## 卡住時對照
+
+先試著請 AI 修正，仍無法通過驗收再打開。
+
+<details>
+<summary>參考程式｜src/app/upload-supabase/actions.ts</summary>
+
+```ts
+'use server'
+
+import { createDb } from '@/lib/supabase'
+
+export type UploadState = { error?: string; url?: string }
+
+const types: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg' }
+
+export async function upload(
+  _old: UploadState, form: FormData
+): Promise<UploadState> {
+  const file = form.get('photo')
+  if (!(file instanceof File) || !types[file.type]
+    || file.size < 1 || file.size > 1_000_000) {
+    return { error: '請選 1 MB 以內的 PNG 或 JPEG' }
   }
-
-  // 2. 產生獨一無二的檔名 (避免檔名重複被覆蓋)
-  const fileExt = file.name.split('.').pop()
-  const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`
-
-  // 3. 上傳檔案到 Supabase Storage 的 'avatars' bucket
-  const { data, error } = await supabase.storage
-    .from('avatars')
-    .upload(fileName, file)
-
-  if (error) {
-    console.error('上傳失敗:', error)
-    return { error: error.message }
-  }
-
-  // 4. 取得該檔案的公開網址
-  const { data: { publicUrl } } = supabase.storage
-    .from('avatars')
-    .getPublicUrl(fileName)
-
-  console.log('上傳成功，網址:', publicUrl)
-
-  // 上傳成功後，你可以把 publicUrl 存到 Supabase Database，
-  // 或是重新驗證頁面。
-  // revalidatePath('/upload-supabase')
-
-  return { success: true, url: publicUrl }
-}
-
-export default function UploadPage() {
-  return (
-    <main className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
-      <div className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border border-gray-100">
-        <h1 className="text-2xl font-bold mb-6 text-gray-800 text-center">上傳圖片到 Supabase</h1>
-
-        {/* 使用 action 屬性綁定 Server Action */}
-        <form action={uploadFile} className="flex flex-col space-y-4">
-          <input
-            type="file"
-            name="file"
-            accept="image/*"
-            required
-            className="block w-full text-sm text-gray-500
-              file:mr-4 file:py-2 file:px-4
-              file:rounded-full file:border-0
-              file:text-sm file:font-semibold
-              file:bg-indigo-50 file:text-indigo-700
-              hover:file:bg-indigo-100 cursor-pointer"
-          />
-          <button
-            type="submit"
-            className="bg-indigo-600 text-white py-3 px-4 rounded-xl font-medium hover:bg-indigo-700 transition-colors"
-          >
-            確認上傳
-          </button>
-        </form>
-
-        <p className="text-xs text-gray-400 mt-6 text-center">
-          提示：上傳後請查看終端機 (Terminal) 的 log，或是到 Supabase 後台確認檔案是否出現。
-        </p>
-      </div>
-    </main>
-  )
+  const path = `${crypto.randomUUID()}.${types[file.type]}`
+  const bucket = createDb().storage.from('menu-photos')
+  const { error } = await bucket.upload(path, file, { contentType: file.type })
+  if (error) return { error: '上傳失敗，請檢查儲存桶與政策' }
+  return { url: bucket.getPublicUrl(path).data.publicUrl }
 }
 ```
 
-> **💡 什麼是 Server Action？**
-> `use server` 讓我們可以直接在 React 元件內部寫後端邏輯。當使用者點擊「確認上傳」時，Next.js 會自動在背景發送 POST 請求給伺服器，並執行 `uploadFile` 函式。你的 API Keys 和上傳邏輯都安全地待在伺服器端。
+</details>
 
----
+<details>
+<summary>參考程式｜src/app/upload-supabase/page.tsx</summary>
 
-## 如何測試是否成功？
+```tsx
+'use client'
 
-1. **啟動開發伺服器**：`npm run dev`
-2. **打開頁面**：前往 `http://localhost:3000/upload-supabase`。
-3. **選擇檔案並上傳**：選一張圖片，按下「確認上傳」。
-4. **驗證結果**：
-   - 查看你跑 `npm run dev` 的那個 **終端機畫面 (Terminal)**，應該會印出「上傳成功，網址: https://...」。
-   - 把那個網址複製到瀏覽器打開，你應該能看到你上傳的圖片！
-   - 回到 **Supabase 後台** -> **Storage** -> `avatars` bucket，你也會看到檔案出現在裡面。
+import { useActionState } from 'react'
+import { upload } from './actions'
 
----
+export default function UploadPage() {
+  const [state, action, pending] = useActionState(upload, {})
+  return <main className="mx-auto max-w-md space-y-4 p-8">
+    <h1 className="text-2xl font-bold">上傳菜單照片</h1>
+    <form action={action} className="space-y-4">
+      <input type="file" name="photo" aria-label="照片" required
+        accept="image/png,image/jpeg" />
+      <button disabled={pending} className="bg-blue-700 px-4 py-2 text-white">
+        {pending ? '上傳中' : '上傳'}
+      </button>
+    </form>
+    <p role="alert" className="text-red-700">{state.error}</p>
+    {state.url && <a href={state.url} className="underline">查看照片</a>}
+  </main>
+}
+```
 
-## ✅ 本步驟完成確認
+</details>
 
-- [ ] 已在 Supabase 建立 `avatars` bucket 並設定為 Public。
-- [ ] 已設定 Policy 允許 Insert 操作。
-- [ ] 撰寫 Server Action 處理上傳邏輯。
-- [ ] 成功透過頁面上傳圖片，並在 Supabase 後台看到該圖片。
-
----
-
-[上一範例：範例 6 - Supabase Database](範例6-SupabaseDatabase.md) | [回到章節主題](主題.md)
-
-[返回A-伺服器端與API](../README.md)
+[上一篇｜範例 6](範例6-SupabaseDatabase.md) · [返回單元](主題.md) · [返回選修 A](../README.md)

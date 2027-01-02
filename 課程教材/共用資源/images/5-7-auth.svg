@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>先確認身分，再檢查權限</title>
+<desc>使用者要先通過登入驗證，再通過擁有者授權才能修改商品。</desc>
+<defs><marker id="h42596e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#42596e"/></marker><marker id="h8a5200" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a5200"/></marker><marker id="h087055" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087055"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">先確認身分，再檢查權限</text>
+<text x="44" y="122" font-size="27" font-weight="700" fill="#102d48">情境：修改甲的冷萃</text>
+<rect x="330" y="142" width="290" height="104" rx="14" fill="#e8f0fb" stroke="#155ab0" stroke-width="2"/>
+<text x="475" y="188" font-size="26" font-weight="700" fill="#155ab0" text-anchor="middle">第一關：你是誰？</text>
+<text x="475" y="220" font-size="22" fill="#102d48" text-anchor="middle">身分驗證</text>
+<rect x="700" y="142" width="290" height="104" rx="14" fill="#f2ebf8" stroke="#713fa1" stroke-width="2"/>
+<text x="845" y="188" font-size="26" font-weight="700" fill="#713fa1" text-anchor="middle">第二關：是你的嗎？</text>
+<text x="845" y="220" font-size="22" fill="#102d48" text-anchor="middle">授權</text>
+<rect x="44" y="270" width="150" height="52" rx="14" fill="#42596e" stroke="#42596e" stroke-width="2"/>
+<text x="119" y="306" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">訪客</text>
+<path d="M194 296H444" fill="none" stroke="#42596e" stroke-width="4" marker-end="url(#h42596e)"/>
+<path d="M461 282L489 310M489 282L461 310" stroke="#b32d32" stroke-width="7"/>
+<text x="520" y="305" font-size="23" font-weight="700" fill="#b32d32">導向登入頁</text>
+<rect x="44" y="342" width="150" height="52" rx="14" fill="#8a5200" stroke="#8a5200" stroke-width="2"/>
+<text x="119" y="378" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">乙</text>
+<path d="M194 368H444" fill="none" stroke="#8a5200" stroke-width="4" marker-end="url(#h8a5200)"/>
+<path d="M459 370L471 382L493 354" fill="none" stroke="#087055" stroke-width="7"/>
+<path d="M506 368H814" fill="none" stroke="#8a5200" stroke-width="4" marker-end="url(#h8a5200)"/>
+<path d="M831 354L859 382M859 354L831 382" stroke="#b32d32" stroke-width="7"/>
+<text x="890" y="377" font-size="23" font-weight="700" fill="#b32d32">影響零筆</text>
+<rect x="44" y="414" width="150" height="52" rx="14" fill="#087055" stroke="#087055" stroke-width="2"/>
+<text x="119" y="450" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">甲</text>
+<path d="M194 440H444" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<path d="M459 442L471 454L493 426" fill="none" stroke="#087055" stroke-width="7"/>
+<path d="M506 440H814" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<path d="M829 442L841 454L863 426" fill="none" stroke="#087055" stroke-width="7"/>
+<path d="M876 440H996" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<text x="1010" y="449" font-size="23" font-weight="700" fill="#087055">修改成功</text>
+</svg>

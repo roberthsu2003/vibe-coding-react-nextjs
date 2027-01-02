@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>路徑就是權限的依據</title>
+<desc>照片路徑第一段是會員編號，第二段是商品編號，政策逐段比對。</desc>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">路徑就是權限的依據</text>
+<rect x="44" y="100" width="300" height="76" rx="14" fill="#fff" stroke="#42596e" stroke-width="4"/>
+<text x="194" y="147" font-size="26" font-weight="700" fill="#102d48" text-anchor="middle">product-drafts</text>
+<text x="194" y="214" font-size="23" font-weight="700" fill="#42596e" text-anchor="middle">儲存桶：私人</text>
+<rect x="374" y="100" width="240" height="76" rx="14" fill="#fff" stroke="#155ab0" stroke-width="4"/>
+<text x="494" y="147" font-size="26" font-weight="700" fill="#102d48" text-anchor="middle">甲的編號</text>
+<text x="494" y="214" font-size="23" font-weight="700" fill="#155ab0" text-anchor="middle">是本人嗎？</text>
+<rect x="644" y="100" width="240" height="76" rx="14" fill="#fff" stroke="#087055" stroke-width="4"/>
+<text x="764" y="147" font-size="26" font-weight="700" fill="#102d48" text-anchor="middle">3</text>
+<text x="764" y="214" font-size="23" font-weight="700" fill="#087055" text-anchor="middle">是本人的商品嗎？</text>
+<rect x="914" y="100" width="242" height="76" rx="14" fill="#fff" stroke="#42596e" stroke-width="4"/>
+<text x="1035" y="147" font-size="26" font-weight="700" fill="#102d48" text-anchor="middle">cover.png</text>
+<text x="1035" y="214" font-size="23" font-weight="700" fill="#42596e" text-anchor="middle">檔名固定</text>
+<text x="359" y="148" font-size="32" font-weight="700" fill="#102d48" text-anchor="middle">/</text>
+<text x="629" y="148" font-size="32" font-weight="700" fill="#102d48" text-anchor="middle">/</text>
+<text x="899" y="148" font-size="32" font-weight="700" fill="#102d48" text-anchor="middle">/</text>
+<rect x="44" y="252" width="1112" height="62" rx="14" fill="#f3f6f9" stroke="#b9c6d2" stroke-width="2"/>
+<text x="70" y="292" font-size="26" font-weight="700" fill="#102d48">甲</text>
+<text x="190" y="292" font-size="25" fill="#102d48">下載自己的草稿照片</text>
+<text x="1126" y="292" font-size="26" font-weight="700" fill="#087055" text-anchor="end">可以</text>
+<rect x="44" y="328" width="1112" height="62" rx="14" fill="#f3f6f9" stroke="#b9c6d2" stroke-width="2"/>
+<text x="70" y="368" font-size="26" font-weight="700" fill="#102d48">乙</text>
+<text x="190" y="368" font-size="25" fill="#102d48">知道完整檔名後下載</text>
+<text x="1126" y="368" font-size="26" font-weight="700" fill="#b32d32" text-anchor="end">不行</text>
+<rect x="44" y="404" width="1112" height="62" rx="14" fill="#f3f6f9" stroke="#b9c6d2" stroke-width="2"/>
+<text x="70" y="444" font-size="26" font-weight="700" fill="#102d48">訪客</text>
+<text x="190" y="444" font-size="25" fill="#102d48">沒有登入</text>
+<text x="1126" y="444" font-size="26" font-weight="700" fill="#b32d32" text-anchor="end">不行</text>
+</svg>

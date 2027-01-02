@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 490" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>送到瀏覽器的資料，就是公開的</title>
+<desc>伺服器保有庫存與金鑰，只讓品名、價格等公開欄位通過邊界。</desc>
+<defs><marker id="h087055" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087055"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">送到瀏覽器的資料，就是公開的</text>
+<rect x="44" y="96" width="480" height="330" rx="14" fill="#f3f6f9" stroke="#153356" stroke-width="2"/>
+<text x="284" y="138" font-size="28" font-weight="700" fill="#153356" text-anchor="middle">伺服器：廚房</text>
+<rect x="676" y="96" width="480" height="330" rx="14" fill="#e8f0fb" stroke="#155ab0" stroke-width="2"/>
+<text x="916" y="138" font-size="28" font-weight="700" fill="#155ab0" text-anchor="middle">瀏覽器：顧客的桌子</text>
+<rect x="74" y="166" width="420" height="90" rx="14" fill="#087055" stroke="#087055" stroke-width="2"/>
+<text x="284" y="205" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">公開欄位</text>
+<text x="284" y="237" font-size="22" fill="#fff" text-anchor="middle">品名、價格、分類、介紹</text>
+<rect x="74" y="290" width="420" height="100" rx="14" fill="#b32d32" stroke="#b32d32" stroke-width="2"/>
+<text x="284" y="334" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">留在店內</text>
+<text x="284" y="366" font-size="22" fill="#fff" text-anchor="middle">庫存、進貨成本、私密金鑰</text>
+<path d="M600 90V440" stroke="#102d48" stroke-width="6" stroke-dasharray="14 8"/>
+<path d="M494 211H694" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<rect x="706" y="166" width="420" height="90" rx="14" fill="#087055" stroke="#087055" stroke-width="2"/>
+<text x="916" y="221" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">顯示、搜尋、點擊</text>
+<path d="M494 340H576" stroke="#b32d32" stroke-width="4"/>
+<path d="M566 322L596 358M596 322L566 358" stroke="#b32d32" stroke-width="6"/>
+<text x="916" y="330" font-size="25" font-weight="700" fill="#102d48" text-anchor="middle">使用者看得到</text>
+<text x="916" y="366" font-size="25" font-weight="700" fill="#102d48" text-anchor="middle">收到的所有資料</text>
+<text x="600" y="470" font-size="25" font-weight="700" fill="#b32d32" text-anchor="middle">用 CSS 隱藏沒有用，要從伺服器就不送出。</text>
+</svg>

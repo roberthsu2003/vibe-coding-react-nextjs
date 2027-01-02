@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 450" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>開發版與正式版讀取不同檔案</title>
+<desc>開發指令讀取 src，建置產生 dist，預覽指令讀取 dist。</desc>
+<defs><marker id="h155ab0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#155ab0"/></marker><marker id="h087055" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087055"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">開發版與正式版讀取不同檔案</text>
+<rect x="44" y="110" width="240" height="110" rx="14" fill="#153356" stroke="#153356" stroke-width="2"/>
+<text x="164" y="159" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">src</text>
+<text x="164" y="191" font-size="22" fill="#fff" text-anchor="middle">原始碼</text>
+<path d="M284 165H508" fill="none" stroke="#155ab0" stroke-width="4" marker-end="url(#h155ab0)"/>
+<text x="396" y="146" font-size="23" font-weight="700" fill="#155ab0" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, 'Noto Sans TC', 'PingFang TC', monospace" xml:space="preserve">npm run dev</text>
+<rect x="520" y="110" width="280" height="110" rx="14" fill="#e8f0fb" stroke="#155ab0" stroke-width="2"/>
+<text x="660" y="159" font-size="26" font-weight="700" fill="#155ab0" text-anchor="middle">開發網址</text>
+<text x="660" y="191" font-size="22" fill="#102d48" text-anchor="middle">改完立刻更新</text>
+<path d="M164 220V308" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<text x="184" y="272" font-size="23" font-weight="700" fill="#087055" font-family="ui-monospace, Menlo, Consolas, 'Noto Sans TC', 'PingFang TC', monospace" xml:space="preserve">npm run build</text>
+<rect x="44" y="320" width="240" height="90" rx="14" fill="#087055" stroke="#087055" stroke-width="2"/>
+<text x="164" y="359" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">dist</text>
+<text x="164" y="391" font-size="22" fill="#fff" text-anchor="middle">打包好的成品</text>
+<path d="M284 365H508" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<text x="396" y="346" font-size="23" font-weight="700" fill="#087055" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, 'Noto Sans TC', 'PingFang TC', monospace" xml:space="preserve">npm run preview</text>
+<rect x="520" y="310" width="280" height="110" rx="14" fill="#e6f4ef" stroke="#087055" stroke-width="2"/>
+<text x="660" y="359" font-size="26" font-weight="700" fill="#087055" text-anchor="middle">預覽網址</text>
+<text x="660" y="391" font-size="22" fill="#102d48" text-anchor="middle">固定在上次建置</text>
+<text x="836" y="158" font-size="25" fill="#102d48">適合邊改邊看</text>
+<text x="836" y="350" font-size="25" font-weight="700" fill="#102d48">改了程式？</text>
+<text x="836" y="388" font-size="25" fill="#102d48">要重新 build 才會更新</text>
+</svg>

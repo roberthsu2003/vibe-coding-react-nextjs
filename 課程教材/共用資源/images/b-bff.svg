@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>金鑰只留在後端</title>
+<desc>瀏覽器把問題交給自己的後端，後端拿金鑰呼叫外部服務。</desc>
+<defs><marker id="h155ab0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#155ab0"/></marker><marker id="h087055" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087055"/></marker><marker id="h713fa1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#713fa1"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">金鑰只留在後端</text>
+<rect x="44" y="160" width="280" height="140" rx="14" fill="#e8f0fb" stroke="#155ab0" stroke-width="2"/>
+<text x="184" y="208" font-size="26" font-weight="700" fill="#155ab0" text-anchor="middle">瀏覽器</text>
+<text x="184" y="240" font-size="22" fill="#102d48" text-anchor="middle">只送出問題</text>
+<text x="184" y="272" font-size="22" fill="#102d48" text-anchor="middle">看不到金鑰</text>
+<rect x="456" y="110" width="288" height="240" rx="14" fill="#e6f4ef" stroke="#087055" stroke-width="2" stroke-dasharray="10 8"/>
+<text x="600" y="146" font-size="23" font-weight="700" fill="#087055" text-anchor="middle">你的伺服器</text>
+<rect x="470" y="166" width="260" height="128" rx="14" fill="#087055" stroke="#087055" stroke-width="2"/>
+<text x="600" y="208" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">後端</text>
+<text x="600" y="240" font-size="22" fill="#fff" text-anchor="middle">檢查輸入</text>
+<text x="600" y="272" font-size="22" fill="#fff" text-anchor="middle">帶上金鑰</text>
+<text x="600" y="328" font-size="19" font-weight="700" fill="#102d48" text-anchor="middle">金鑰：GEMINI_API_KEY</text>
+<rect x="876" y="160" width="280" height="140" rx="14" fill="#f2ebf8" stroke="#713fa1" stroke-width="2"/>
+<text x="1016" y="224" font-size="26" font-weight="700" fill="#713fa1" text-anchor="middle">外部服務</text>
+<text x="1016" y="256" font-size="22" fill="#102d48" text-anchor="middle">Gemini API</text>
+<path d="M336 205H458" fill="none" stroke="#155ab0" stroke-width="4" marker-end="url(#h155ab0)"/>
+<text x="390" y="190" font-size="22" font-weight="700" fill="#155ab0" text-anchor="middle">問題</text>
+<path d="M458 265H336" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<text x="390" y="296" font-size="22" font-weight="700" fill="#087055" text-anchor="middle">回答</text>
+<path d="M742 205H864" fill="none" stroke="#713fa1" stroke-width="4" marker-end="url(#h713fa1)"/>
+<text x="808" y="190" font-size="20" font-weight="700" fill="#713fa1" text-anchor="middle">問題＋金鑰</text>
+<path d="M864 265H742" fill="none" stroke="#713fa1" stroke-width="4" marker-end="url(#h713fa1)"/>
+<text x="812" y="296" font-size="22" font-weight="700" fill="#713fa1" text-anchor="middle">回答</text>
+<text x="44" y="402" font-size="25" fill="#42596e">瀏覽器拿到的任何檔案，使用者都看得到。</text>
+</svg>

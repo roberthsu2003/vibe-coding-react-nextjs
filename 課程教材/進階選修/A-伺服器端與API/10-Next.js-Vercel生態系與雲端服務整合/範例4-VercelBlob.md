@@ -1,350 +1,189 @@
-# 範例 4：Vercel Blob — 雲端檔案儲存
+# 範例 4｜把照片存進 Vercel Blob
 
-## 目標
+店員想從網頁上傳商品照片。檔案不適合放進程式碼或資料表，本章把它存進檔案儲存服務。
 
-學會使用 **Vercel Blob** 讓使用者上傳檔案（例如大頭照）到雲端，並取得可公開存取的 URL。
+**開始前要有**　完成範例 2，並有 Vercel 帳號。[第 4 階段的部署](../../../04-Next.js與Vercel/README.md)已做過更好。
 
-完成本範例後，你將能夠：
-1. 設定 Vercel Blob 並取得存取 Token
-2. 建立一個接受檔案上傳的 Route Handler
-3. 在前端頁面建立上傳表單
-4. 用 `<Image>` 顯示上傳後的圖片
+**本章位置**　`src/app/api/upload/route.ts` 與 `src/app/upload/page.tsx`
 
----
+## 你要懂的 20%
 
-## 背景知識：為什麼 Serverless 不能直接存檔案？
+Vercel Blob 像雲端倉庫：交出檔案，拿回一個網址。之後資料表只要記住這個網址。
 
-在 Serverless 環境中，你**無法**把上傳的檔案存在伺服器的磁碟上：
+上傳前伺服器一定要檢查三件事，因為瀏覽器端的限制很容易繞過：
 
-```
-用戶上傳圖片 → Serverless Function 執行 → 執行完畢，函式關閉
-                                                   ↑
-                                            所有記憶體中的資料消失！
-                                            磁碟寫入也不被允許
-```
+| 檢查 | 為什麼 |
+| --- | --- |
+| 檔案類型 | 避免把網頁或程式當成照片放上來 |
+| 檔案大小 | 透過函式上傳有 4.5 MB 的上限，本章限制 4 MB |
+| 檔名由伺服器決定 | 避免覆蓋別人的檔案 |
 
-你需要一個**獨立的雲端儲存空間**，把檔案存放在那裡：
+選擇 `public` 時，**任何拿到網址的人都能開啟**，適合商品照片，不適合證件或草稿。
 
-```
-用戶上傳圖片 → Route Handler → 轉存到 Vercel Blob → 回傳公開 URL → 前端顯示
-```
+**看懂這幾行**
 
-**Vercel Blob** 就是這個雲端大抽屜。它提供：
-- 上傳檔案並取得永久 URL（`https://xxx.public.blob.vercel-storage.com/filename`）
-- 支援公開（Public）或私有（Private）存取
-- 整合 Vercel CLI，`vercel env pull` 即可取得 Token
-
----
-
-## 步驟 0：連結 Vercel 專案並取得 Blob Token
-
-Vercel Blob 需要你的專案連結到 Vercel 帳號。
-
-### 0-1. 將專案連結到 Vercel
-
-在 `cloud-features/` 專案根目錄執行：
-
-```bash
-vercel link
+```ts
+const blob = await put('photos/photo.jpg', file, {
+  access: 'public', addRandomSuffix: true
+})
+return Response.json({ url: blob.url }, { status: 201 })
 ```
 
-按照提示回答：
+- `put` 就是「放進倉庫」，放好後由 `blob.url` 取得網址。
+- `addRandomSuffix` 在檔名後加亂碼，同名檔案才不會衝突。
+
+## 由你親手完成
+
+1. 安裝工具並登入：
+
+   ```sh
+   npm install @vercel/blob
+   npm install -g vercel@latest
+   vercel login
+   vercel link
+   ```
+
+   `vercel link` 會詢問要連結的專案，選擇建立新的測試專案。
+2. 在 Vercel 網站開啟這個專案，進入 `Storage`，建立公開（Public）的 Blob 儲存空間並連結到專案。
+3. 回到終端機執行 `vercel env pull .env.local`，把憑證抓到自己的電腦。
+4. 執行 `git status`，**確認清單裡沒有 `.env.local`**。
+
+不要把 `.env.local` 的內容貼給 AI。
+
+## 交給 AI 的 80%
+
 ```text
-? Link to existing project? → N（建立新專案）
-? What's your project's name? → cloud-features（或你喜歡的名稱）
+我已安裝 @vercel/blob 並準備好環境變數，請不要讀取 .env.local。
+1. 新增 src/app/api/upload/route.ts：POST 接收表單欄位 photo。
+   只接受 1 位元組到 4 MB 的 PNG、JPEG、WebP，不符合回傳 400。
+   檔名由伺服器決定，使用 access: 'public' 和 addRandomSuffix: true。
+   服務失敗回傳 500 和固定的中文訊息。
+2. 新增 src/app/upload/page.tsx：選擇檔案、上傳中停用按鈕、
+   顯示錯誤，成功後用 next/image 顯示照片。
+3. 在 next.config.ts 的 images.remotePatterns 加入
+   *.public.blob.vercel-storage.com，保留檔案中其他設定。
 ```
 
-### 0-2. 在 Vercel Dashboard 啟用 Blob Store
+## 你來驗收
 
-1. 前往 [vercel.com](https://vercel.com) → 登入 → 選擇你的 `cloud-features` 專案
-2. 點選上方 **Storage** 分頁
-3. 點選 **Create Database** → 選擇 **Blob**
-4. 取一個名稱（例如 `my-blob-store`）→ 點選 **Create**
+| 操作 | 應看到 |
+| --- | --- |
+| 上傳一張小照片 | 顯示剛上傳的照片 |
+| 再上傳同一張 | 成功，網址和第一次不同 |
+| 用 Postman 上傳一個文字檔 | 400 |
+| 上傳超過 4 MB 的照片 | 顯示大小限制，照片沒有上傳 |
+| 在 Vercel 的 Blob 頁面查看 | 只有成功的那兩張 |
 
-> **💡 費用說明**
-> Vercel Blob 在 Hobby 方案（免費）下有 1GB 的免費容量，學習練習完全足夠。
+通過後提交「加入照片上傳」，並在 Blob 頁面刪除測試照片。
 
-### 0-3. 將 Token 拉到本機
+> 這個頁面沒有登入檢查，**只在自己的電腦練習，不要公開部署**。正式使用前要先加入第 5 階段的會員驗證。
 
-```bash
-vercel env pull .env.local
-```
+**不對時這樣說**　「照片上傳成功，但畫面出現 hostname is not configured。請檢查 next.config.ts 的 remotePatterns，並提醒我重新啟動開發伺服器。」
 
-這個指令會從 Vercel 下載環境變數，包含 Blob 的 Token：
+## 換你試試
 
-```bash
-# .env.local（自動生成，不要手動修改）
-BLOB_READ_WRITE_TOKEN=vercel_blob_rw_xxxxxxxxxxxxxxxx
-```
+請 AI 說明：如果上傳的是「尚未公開的新品照片」，`access` 應該選什麼？頁面還能直接用網址顯示嗎？先讓它說明，不改檔。
 
-確認 `.env.local` 已被 `.gitignore` 保護（通常 Next.js 預設已設定）：
+## 確認你懂了
 
-```bash
-cat .gitignore | grep .env
-# 應該看到 .env*.local 或類似內容
-```
+輸入欄已經寫了 `accept="image/png"`，為什麼伺服器還要再檢查一次？
 
----
+<details>
+<summary>看答案</summary>
 
-## 步驟 1：安裝 `@vercel/blob`
+`accept` 只影響選檔視窗。任何人都能用 Postman 直接呼叫 API，完全不經過你的網頁。
 
-```bash
-npm install @vercel/blob
-```
+</details>
 
----
+## 參考資料
 
-## 步驟 2：建立上傳 Route Handler
+- [Vercel Blob 伺服器端上傳](https://vercel.com/docs/vercel-blob/server-upload)
 
-建立 `src/app/api/upload/route.ts`：
+## 卡住時對照
 
-```bash
-mkdir -p src/app/api/upload
-```
+先試著請 AI 修正，仍無法通過驗收再打開。
 
-> 這裡使用 Route Handler（路由處理函式），不是因為「token（權杖）只能放在 `/api`」，而是因為檔案來自瀏覽器的上傳表單。
-> 瀏覽器不能直接拿到 `BLOB_READ_WRITE_TOKEN`，所以前端只把檔案傳給 `/api/upload`，真正使用 Blob Token 上傳到 Vercel Blob 的動作留在伺服器端。
+<details>
+<summary>參考程式｜src/app/api/upload/route.ts</summary>
 
-```typescript
-// src/app/api/upload/route.ts
-import { put } from '@vercel/blob';
+```ts
+import { put } from '@vercel/blob'
+
+const types: Record<string, string> = {
+  'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp'
+}
 
 export async function POST(request: Request) {
-  // 從 URL query 取得檔案名稱（由前端傳入）
-  const { searchParams } = new URL(request.url);
-  const filename = searchParams.get('filename');
-
-  if (!filename) {
-    return Response.json({ error: '缺少 filename 參數' }, { status: 400 });
+  const form = await request.formData().catch(() => null)
+  const file = form?.get('photo')
+  if (!(file instanceof File) || !types[file.type]
+    || file.size < 1 || file.size > 4_000_000) {
+    return Response.json({ error: '請選 4 MB 以內的 PNG、JPEG 或 WebP' },
+      { status: 400 })
   }
-
-  // request.body 就是原始的檔案資料流（binary stream）
-  if (!request.body) {
-    return Response.json({ error: '沒有上傳檔案' }, { status: 400 });
+  try {
+    // 檔名由伺服器決定，隨機字尾避免覆蓋舊圖。
+    const blob = await put(`photos/photo.${types[file.type]}`, file, {
+      access: 'public', addRandomSuffix: true
+    })
+    return Response.json({ url: blob.url }, { status: 201 })
+  } catch {
+    return Response.json({ error: '暫時無法上傳' }, { status: 500 })
   }
-
-  // put() 把檔案上傳到 Vercel Blob
-  const blob = await put(filename, request.body, {
-    access: 'public',   // 'public' 讓任何人都能用 URL 存取；'private' 需要 Token 才能讀取
-  });
-
-  // blob 物件包含上傳後的資訊
-  return Response.json({
-    url: blob.url,            // 公開存取 URL
-    pathname: blob.pathname,  // Blob 中的路徑
-    size: blob.size,          // 檔案大小（bytes）
-  });
 }
 ```
 
-### 程式碼說明
+</details>
 
-| 重點 | 說明 |
-|------|------|
-| `put(filename, stream, options)` | 上傳檔案。filename 是 Blob 中的名稱（含副檔名），stream 是資料流 |
-| `access: 'public'` | 公開存取；改成 `'private'` 則需要 Token 才能讀取 |
-| `request.body` | Web 標準的 ReadableStream，直接傳給 `put()` 即可 |
+<details>
+<summary>參考程式｜src/app/upload/page.tsx</summary>
 
----
+```tsx
+'use client'
 
-## 步驟 3：建立前端上傳頁面
-
-建立 `src/app/upload/page.tsx`：
-
-```bash
-mkdir -p src/app/upload
-```
-
-```typescript
-// src/app/upload/page.tsx
-'use client';  // 這個頁面有互動（表單、狀態），需要 Client Component
-
-import { useState } from 'react';
-import Image from 'next/image';
+import Image from 'next/image'
+import { useState, type FormEvent } from 'react'
 
 export default function UploadPage() {
-  const [uploading, setUploading] = useState(false);
-  const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [url, setUrl] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
 
-  async function handleUpload(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const form = event.currentTarget;
-    const fileInput = form.querySelector<HTMLInputElement>('input[type="file"]');
-    const file = fileInput?.files?.[0];
-
-    if (!file) {
-      setError('請選擇一個檔案');
-      return;
-    }
-
-    // 只允許圖片檔案
-    if (!file.type.startsWith('image/')) {
-      setError('只接受圖片檔案（jpg, png, webp 等）');
-      return;
-    }
-
-    setUploading(true);
-    setError(null);
-
+  async function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const body = new FormData(event.currentTarget)
+    setBusy(true)
+    setError('')
     try {
-      // 把檔案直接用 fetch 傳送到 Route Handler
-      // 不使用 FormData，而是把 file 作為 body 直接傳（更簡單、更快）
-      const response = await fetch(
-        `/api/upload?filename=${encodeURIComponent(file.name)}`,
-        {
-          method: 'POST',
-          body: file,  // 直接傳 File 物件
-        }
-      );
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error ?? '上傳失敗');
-      }
-
-      const data = await response.json();
-      setUploadedUrl(data.url);  // 儲存上傳後的公開 URL
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '上傳時發生未知錯誤');
+      const response = await fetch('/api/upload', { method: 'POST', body })
+      const data = await response.json()
+      if (response.ok) setUrl(data.url)
+      else setError(data.error)
+    } catch {
+      setError('上傳失敗，請檢查網路')
     } finally {
-      setUploading(false);
+      setBusy(false)
     }
   }
 
-  return (
-    <main className="p-8 max-w-md mx-auto">
-      <h1 className="text-2xl font-bold mb-6">上傳大頭照</h1>
-
-      <form onSubmit={handleUpload} className="space-y-4">
-        <input
-          type="file"
-          accept="image/*"
-          className="block w-full text-sm border rounded p-2"
-        />
-        <button
-          type="submit"
-          disabled={uploading}
-          className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50"
-        >
-          {uploading ? '上傳中...' : '上傳圖片'}
-        </button>
-      </form>
-
-      {error && (
-        <p className="mt-4 text-red-600 text-sm">{error}</p>
-      )}
-
-      {uploadedUrl && (
-        <div className="mt-6">
-          <p className="text-sm text-gray-600 mb-2">✅ 上傳成功！</p>
-
-          {/* 用 Image 元件顯示上傳的圖片（自動優化） */}
-          <div className="relative w-32 h-32">
-            <Image
-              src={uploadedUrl}
-              alt="上傳的大頭照"
-              fill
-              className="object-cover rounded-full"
-            />
-          </div>
-
-          {/* 顯示公開 URL，讓學生複製 */}
-          <p className="mt-2 text-xs text-gray-500 break-all">
-            URL：{uploadedUrl}
-          </p>
-        </div>
-      )}
-    </main>
-  );
+  return <main className="mx-auto max-w-md space-y-4 p-8">
+    <h1 className="text-2xl font-bold">上傳商品照片</h1>
+    <form onSubmit={send} className="space-y-4">
+      <input type="file" name="photo" aria-label="照片" required
+        accept="image/png,image/jpeg,image/webp" />
+      <button disabled={busy} className="bg-blue-700 px-4 py-2 text-white">
+        {busy ? '上傳中' : '上傳'}
+      </button>
+    </form>
+    <p role="alert" className="text-red-700">{error}</p>
+    {url && <div className="relative aspect-video">
+      <Image src={url} alt="剛上傳的照片" fill className="object-contain"
+        sizes="(max-width: 768px) 100vw, 448px" />
+    </div>}
+  </main>
 }
 ```
 
----
+</details>
 
-## 步驟 4：更新 `next.config.ts` 允許 Blob 圖片
-
-在範例 2 中，我們已經加入了 Vercel Blob 的 `remotePatterns`，確認 `next.config.ts` 包含：
-
-```typescript
-// next.config.ts
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '*.public.blob.vercel-storage.com',
-      },
-      // ... 其他設定
-    ],
-  },
-};
-
-export default nextConfig;
-```
-
----
-
-## 步驟 5：測試完整上傳流程
-
-1. 確認 `.env.local` 中有 `BLOB_READ_WRITE_TOKEN`
-2. 啟動開發伺服器：`npm run dev`
-3. 前往 `http://localhost:3000/upload`
-4. 選擇一張圖片，點擊「上傳圖片」
-5. 確認出現成功訊息和圖片預覽
-6. 複製 URL，在新分頁開啟——應該可以直接存取這張圖片
-
-> **🎉 上傳後的 URL（`https://xxxx.public.blob.vercel-storage.com/...`）是永久有效的，**
-> 即使你重啟伺服器或重新部署，圖片依然存在。
-> 這就是 Blob 儲存解決 Serverless 無法存檔案問題的方式。
-
----
-
-## 延伸：列出已上傳的所有檔案
-
-Vercel Blob 也提供列出已上傳檔案的 API：
-
-```typescript
-// src/app/api/files/route.ts
-import { list } from '@vercel/blob';
-
-export async function GET() {
-  const { blobs } = await list();
-
-  return Response.json({
-    files: blobs.map((blob) => ({
-      url: blob.url,
-      pathname: blob.pathname,
-      size: blob.size,
-      uploadedAt: blob.uploadedAt,
-    })),
-  });
-}
-```
-
-訪問 `http://localhost:3000/api/files` 可以看到所有已上傳的檔案清單。
-
-> 如果檔案清單只是要在某個頁面中顯示，也可以在 Server Component（伺服器元件）中直接呼叫 `list()` 後渲染畫面，不一定要先建立 `/api/files`。
-> 只有當你需要讓瀏覽器、手機 App（應用程式）或外部服務用 HTTP（超文字傳輸協定）取得這份清單時，才需要把它做成 Route Handler。
-
----
-
-## ✅ 本步驟完成確認
-
-- [ ] 已執行 `vercel link` 連結專案
-- [ ] 已在 Vercel Dashboard 建立 Blob Store
-- [ ] 已執行 `vercel env pull .env.local` 取得 `BLOB_READ_WRITE_TOKEN`
-- [ ] 安裝 `@vercel/blob` 完成
-- [ ] 建立了 `/api/upload` Route Handler
-- [ ] 建立了 `/upload` 頁面，可選擇圖片並上傳
-- [ ] 上傳成功後能看到圖片預覽和公開 URL
-- [ ] 在新分頁直接開啟該 URL，圖片可正常顯示
-
----
-
-[上一範例：範例 3 - Edge Runtime](範例3-EdgeRuntime.md) | [下一範例：範例 5 - Upstash Redis 計數與 Rate Limiting](範例5-UpstashRedis計數與限流.md)
-
-[返回A-伺服器端與API](../README.md)
+[上一篇｜範例 3](範例3-EdgeRuntime.md) · [返回單元](主題.md) · [下一篇｜範例 5](範例5-UpstashRedis計數與限流.md)

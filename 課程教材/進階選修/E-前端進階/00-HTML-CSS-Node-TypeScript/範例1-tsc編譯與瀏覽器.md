@@ -1,70 +1,83 @@
-# 範例：tsc 編譯與瀏覽器載入（ES Module）
+# 範例 1｜把 TypeScript 轉成瀏覽器能用的程式
 
-## 目的
+改了程式，網頁卻沒有變。看懂轉換的過程，就知道問題出在哪一步。
 
-體驗 **「寫 TypeScript（`import`／`export`）→ `tsc` 編譯成 ES Module → 用瀏覽器載入」** 的完整迴圈，並與 Vite 的**一鍵 dev／熱更新**對照。
+**開始前要有**　VS Code、Live Server 與 Node.js。
 
-## 檔案位置
+**本章位置**　[範例/tsc-專案](範例/tsc-專案)的副本
 
-程式在 [範例/tsc-專案](範例/tsc-專案/) 目錄。
+## 你要懂的 20%
 
-- **`src/greet.ts`**：`export function greet(...)`
-- **`src/main.ts`**：`import { greet } from "./greet.js"` 後呼叫（編譯後為 `import`／`export` 的 **ES Module**）
-- **`index.html`**：以 `<script type="module" src="./dist/main.js">` 載入（瀏覽器執行 ESM 必須加 `type="module"`）
+![main.ts 經過 tsc 轉成 main.js 才交給瀏覽器](../../../共用資源/images/e-tsc.svg)
 
-> **為何要用本機伺服器？** 編譯後會產生 **`dist/main.js`** 與 **`dist/greet.js`** 兩個檔案，彼此以相對路徑 `import`。若用 `file://` 直接雙擊 `index.html`，多數瀏覽器會阻擋模組載入；請在 `tsc-專案` 目錄執行 **`npx serve .`**（或 `python3 -m http.server`）後，以 **http** 開啟頁面。
+TypeScript 是「加上型別檢查的 JavaScript」。`tsc` 是它的編譯器（Compiler），負責檢查並去掉型別，產生瀏覽器認得的 `.js`。
 
-## 步驟一：安裝依賴
+`dist` 是產生出來的結果，**不要直接修改它**，下次轉換就會被蓋掉。
 
-在終端機進入 `tsc-專案` 後執行：
+**看懂這幾行**
 
-```bash
-cd 課程教材/進階選修/E-前端進階/00-HTML-CSS-Node-TypeScript/範例/tsc-專案
-npm install
+```ts
+import { greet } from './greet.js'
+greet('Student')
 ```
 
-會安裝 `devDependencies` 中的 `typescript`，並產生 `node_modules/`（本 repo 根目錄 `.gitignore` 已忽略）。
+- 檔案明明叫 `greet.ts`，這裡卻寫 `.js`。因為這一行會原封不動送到瀏覽器，那時只剩 `.js`。
+- 使用 Vite 的專案不必這樣寫，Vite 會自己找到檔案。
 
-## 步驟二：編譯 TypeScript
+## 由你親手完成
 
-```bash
+把專案資料夾複製到課程資料夾外，在副本執行：
+
+```sh
+npm install
 npm run build
 ```
 
-等同執行 `tsc`。依 `tsconfig.json`（`module`: **ES2020**）會把 `src/*.ts` 編譯到 `dist/`，輸出為 **ES Module**（含 `import`／`export`）。
+用 VS Code 開啟副本，以 Live Server 開啟 `index.html`。直接雙擊檔案無法載入模組，一定要透過伺服器。
 
-> 若 `dist/` 不存在，`tsc` 會建立它。`dist` 亦已被 git 忽略，學生需在本地自行編譯後再開頁面。
+## 交給 AI 的 80%
 
-## 步驟三：用瀏覽器開啟頁面（請用 http）
-
-在 **`tsc-專案` 目錄**啟動靜態伺服器，例如：
-
-```bash
-npx --yes serve .
+```text
+這個專案用 tsc 把 src 的 TypeScript 轉到 dist，由 index.html 載入。
+請在 src/greet.ts 加入 showPrice(name: string, price: number)，
+在畫面下方新增一行「紅茶 40 元」，並從 main.ts 呼叫。
+匯入路徑維持 .js。不要修改 dist，也不要加入 Vite。
 ```
 
-終端機會顯示本機網址（常見為 `http://localhost:3000`），用瀏覽器開啟後進入 **`index.html`** 對應路徑（視 `serve` 顯示為準）。頁面會以 **ES Module** 載入 `./dist/main.js`，再依序載入 `greet.js`，畫面上應顯示問候文字。
+## 你來驗收
 
-## 步驟四：修改程式並感受迴圈
+| 操作 | 應看到 |
+| --- | --- |
+| 第一次執行 `npm run build` | 出現 `dist/main.js` 和 `dist/greet.js` |
+| 開啟網頁 | 出現問候文字 |
+| AI 修改後，**先不轉換**就重新整理 | 畫面沒有變 |
+| 執行 `npm run build` 再重新整理 | 出現「紅茶 40 元」 |
+| 把 `40` 改成 `'40'` 後執行轉換 | 出現型別錯誤，指出檔案和行號 |
 
-1. 編輯 `src/greet.ts` 或 `src/main.ts`（例如修改 `greet` 的參數字串）。
-2. **再次**執行 `npm run build`。
-3. 回到瀏覽器**重新整理**頁面。
+把 `40` 改回來。通過後執行 `npm run watch`，之後存檔就會自動轉換。
 
-這就是 **沒有** Vite 時常見的開發迴圈：每次改動都要手動編譯 + 重新整理。
+**不對時這樣說**　「網頁出現 404，找不到 ./greet。請檢查 main.ts 的匯入路徑有沒有寫 .js。」
 
-## 選用：監看模式
+## 換你試試
 
-若想省去「每次手動執行 `tsc`」，可在另一個終端視窗執行：
+打開 `dist/greet.js` 和 `src/greet.ts` 比較。請寫下兩個不同點。
 
-```bash
-npm run watch
-```
+<details>
+<summary>核對想法</summary>
 
-`main.ts`／`greet.ts` 存檔後會自動重新編譯；仍須**手動重新整理瀏覽器**才能看到畫面更新（除非另外架 live-reload 工具）。
+型別標註如 `: string`、`: void` 都不見了，其餘程式幾乎相同。
 
----
+</details>
 
-[回到本章 README](README.md)
+## 確認你懂了
 
-[返回E-前端進階](../README.md)
+型別在瀏覽器執行時已經不見了，為什麼還要寫？
+
+<details>
+<summary>看答案</summary>
+
+型別的作用在執行之前。它讓編輯器和 AI 提早發現「把文字當成數字」這類錯誤，不用等顧客遇到。但它不會檢查執行時才拿到的資料，例如表單和 API。
+
+</details>
+
+[返回單元](README.md) · [返回選修 E](../README.md)

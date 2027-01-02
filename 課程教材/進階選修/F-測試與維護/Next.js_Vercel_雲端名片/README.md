@@ -1,511 +1,218 @@
-# 實戰：打造極簡個人社交名片
+# 整合挑戰｜雲端名片
 
-## 專案目標
+替晨光小店做一張線上名片：有照片、瀏覽次數和留言板。這次把選修 A 學過的功能組合成一個完整作品。
 
-將第 10 章學到的五項 Vercel 雲端原生功能，整合進**一個完整的 Next.js 16 應用程式**並部署到 Vercel：
+**開始前要有**　完成選修 A 的[範例 1](../../A-伺服器端與API/10-Next.js-Vercel生態系與雲端服務整合/範例1-RouteHandlers與Serverless.md)、[範例 2](../../A-伺服器端與API/10-Next.js-Vercel生態系與雲端服務整合/範例2-ImageOptimization.md)、[範例 5](../../A-伺服器端與API/10-Next.js-Vercel生態系與雲端服務整合/範例5-UpstashRedis計數與限流.md)，並有 Vercel 帳號。
 
-| 功能 | 用途 |
-|------|------|
-| **Route Handlers** | 留言板的後端 API（GET / POST 留言） |
-| **`<Image>` 優化** | 顯示大頭照（自動 WebP + 響應式） |
-| **Vercel Blob** | 讓使用者上傳並儲存大頭照 |
-| **Upstash Redis** | 計算名片被瀏覽幾次 |
-| **Edge Runtime** | 快速回傳問候語（根據語言 Header） |
+**本章位置**　新資料夾 `shop/my-card`
 
----
+## 你要懂的 20%
 
-## 完成後的效果
+整合時最重要的是**先決定每項資料放哪裡**，以及什麼情況會失敗：
 
-| 名片區塊 | 預期畫面 | 可操作項目 |
+| 功能 | 做法 | 要防範的事 |
 | --- | --- | --- |
-| 個人介紹 | 王小明、Full Stack Developer 和大頭照 | 上傳新大頭照 |
-| 瀏覽次數 | 已被瀏覽 142 次 | 重新整理核對計數 |
-| 留言板 | Alice 的「你好！」與 Bob 的「網站很棒！」 | 在輸入欄留言並送出 |
+| 大頭照 | `public` 的圖片加上 `<Image>` | 檔案太大 |
+| 瀏覽次數 | Redis 的 `incr` | 無 |
+| 留言 | 伺服器動作（Server Action）寫入 Redis 清單 | 空白、太長、連續灌水 |
 
----
+![照片、計數與資料各自的位置](../../../共用資源/images/a-storage-choice.svg)
 
-## 前置需求
+這張名片**不開放訪客上傳照片**。沒有登入檢查的上傳功能，很快就會被放進不該出現的內容。大頭照由你直接放進專案。
 
-在開始本實戰之前，請確認你已完成：
+留言使用伺服器動作，不另外開 API，因為只有這個網頁會使用它。
 
-- [ ] [範例 1](../../A-伺服器端與API/10-Next.js-Vercel生態系與雲端服務整合/範例1-RouteHandlers與Serverless.md)：Route Handlers
-- [ ] [範例 2](../../A-伺服器端與API/10-Next.js-Vercel生態系與雲端服務整合/範例2-ImageOptimization.md)：Image Optimization
-- [ ] [範例 3](../../A-伺服器端與API/10-Next.js-Vercel生態系與雲端服務整合/範例3-EdgeRuntime.md)：Edge Runtime
-- [ ] [範例 4](../../A-伺服器端與API/10-Next.js-Vercel生態系與雲端服務整合/範例4-VercelBlob.md)：Vercel Blob（已建立 Blob Store）
-- [ ] [範例 5](../../A-伺服器端與API/10-Next.js-Vercel生態系與雲端服務整合/範例5-UpstashRedis計數與限流.md)：Upstash Redis（已建立 Redis）
-- [ ] [範例 6](../../A-伺服器端與API/10-Next.js-Vercel生態系與雲端服務整合/範例6-SupabaseDatabase.md)：Supabase Database（已建立專案與資料表）
-- [ ] [範例 7](../../A-伺服器端與API/10-Next.js-Vercel生態系與雲端服務整合/範例7-SupabaseStorage.md)：Supabase Storage（已建立 Bucket）
+## 由你親手完成
 
----
+1. 建立專案並安裝套件：
 
-## 步驟一：建立新的 Next.js 專案
+   ```sh
+   npx create-next-app@16 my-card --ts --app --src-dir --tailwind --use-npm --no-eslint --no-cache-components --yes
+   cd my-card
+   npm install @upstash/redis
+   ```
 
-```bash
-npx create-next-app@latest my-card --typescript --tailwind --app --src-dir --no-import-alias
-cd my-card
+2. 放一張正方形照片到 `public/avatar.jpg`。請使用自己有權使用的圖片。
+3. 執行 `vercel link` 建立專案，在 `Storage` 連結 Upstash Redis，再執行 `vercel env pull .env.local`。
+4. 執行 `git status`，確認沒有 `.env.local`。
+
+## 交給 AI 的 80%
+
+### 第一輪｜名片與瀏覽次數
+
+```text
+我已設定 Upstash Redis 的環境變數，請不要讀取 .env.local。
+1. 新增 src/lib/redis.ts，用 Redis.fromEnv() 建立連線。
+2. 改寫 src/app/page.tsx，這是 Server Component，每次開啟都重新執行：
+   用 next/image 顯示 /avatar.jpg、店名「晨光小店」、一句介紹，
+   並把 card:views 加一後顯示「已被瀏覽 N 次」。
+手機和桌機都要容易閱讀，圖片要有替代文字。
 ```
 
-安裝所需套件：
+## 你來驗收
 
-```bash
-npm install @vercel/blob @upstash/redis
-```
-
----
-
-## 步驟二：連結 Vercel 並設定儲存服務
-
-```bash
-# 連結到 Vercel 帳號（建立新專案）
-vercel link
-
-# 到 Vercel Dashboard → Storage，將你在範例 4、5 建立的
-# Blob Store 和 Upstash Redis 連結到這個新專案
-# (Storage → 選擇已建立的 Store → Connect to Project → 選擇 my-card)
-
-# 拉取所有環境變數
-vercel env pull .env.local
-```
-
-確認 `.env.local` 包含以下三個 Token：
-
-```bash
-BLOB_READ_WRITE_TOKEN=vercel_blob_rw_...
-UPSTASH_REDIS_REST_URL=https://...
-UPSTASH_REDIS_REST_TOKEN=...
-```
-
----
-
-## 步驟三：建立專案架構
-
-| 路徑 | 用途或類型 |
+| 操作 | 應看到 |
 | --- | --- |
-| `src/app/` | 資料夾 |
-| `src/app/api/` | 資料夾 |
-| `src/app/api/greeting/route.ts` | Edge Runtime 問候語 |
-| `src/app/api/messages/route.ts` | 留言板 GET / POST |
-| `src/app/api/upload/route.ts` | Blob 上傳 |
-| `src/app/api/views/route.ts` | Redis 瀏覽計數 |
-| `src/app/page.tsx` | 名片首頁（Server Component） |
-| `src/app/layout.tsx` | 檔案 |
-| `src/components/` | 資料夾 |
-| `src/components/Avatar.tsx` | 大頭照元件（含上傳按鈕） |
-| `src/components/MessageBoard.tsx` | 留言板（Client Component） |
-| `src/components/ViewCounter.tsx` | 顯示瀏覽次數 |
-| `src/lib/` | 資料夾 |
-| `src/lib/redis.ts` | Redis 客戶端 |
+| 開啟首頁 | 照片、店名和瀏覽次數 |
+| 重新整理兩次 | 次數增加 |
+| 查看網路面板 | 照片由 `_next/image` 提供，檔案比原圖小 |
 
----
+通過後提交「完成名片與計數」。
 
-## 步驟四：建立共用工具
+### 第二輪｜留言板
 
-**`src/lib/redis.ts`**
-
-```typescript
-import { Redis } from '@upstash/redis';
-export const redis = Redis.fromEnv();
+```text
+加入留言功能：
+1. src/app/actions.ts：Server Action addMessage，
+   名字 1 到 20 字，留言 1 到 200 字，去除前後空白。
+   依 IP 限制每分鐘最多 3 則，用 set 搭配 nx 和 ex: 60，再用 incr。
+   用 lpush 存入 card:messages，用 ltrim 只保留最新 20 則。
+2. src/app/message-form.tsx：用 useActionState 顯示錯誤和送出中狀態。
+3. src/app/page.tsx 顯示留言，沒有留言時顯示「還沒有留言」。
+留言以純文字顯示，不可以使用 dangerouslySetInnerHTML。
 ```
 
----
+| 操作 | 應看到 |
+| --- | --- |
+| 空白送出 | 顯示欄位說明，沒有新增 |
+| 送出三則留言 | 依新到舊排列 |
+| 一分鐘內送出第四則 | 「留言太頻繁，請一分鐘後再試」 |
+| 留言輸入 `<b>測試</b>` | 顯示原本的文字，沒有變成粗體 |
+| 重新啟動開發伺服器 | 留言和次數都還在 |
 
-## 步驟五：建立 API Route Handlers
+通過後提交「加入留言板」。
 
-### `src/app/api/views/route.ts` — 瀏覽計數
+## 發布與驗收
 
-```typescript
-import { redis } from '@/lib/redis';
+1. 執行 `npm run build`，確認成功。
+2. 執行 `vercel` 取得預覽網址，重做驗收表。通過後執行 `vercel --prod`。
+3. 用手機開啟正式網址，請一位朋友留言。
 
-const KEY = 'card:views';
+> 公開的留言板會收到不適當的內容。分享前先想好如何刪除留言，練習結束後移除專案和 Redis 資料庫。
 
-export async function GET() {
-  const views = await redis.get<number>(KEY);
-  return Response.json({ views: views ?? 0 });
-}
+**不對時這樣說**　「送出留言後要手動重新整理才看得到。請在 addMessage 成功後呼叫 revalidatePath('/')。」
 
-export async function POST() {
-  const views = await redis.incr(KEY);
-  return Response.json({ views });
-}
-```
+## 換你試試
 
-### `src/app/api/messages/route.ts` — 留言板
+寫一段作品說明，包含：這個作品解決什麼問題、你做的一個取捨、還沒有完成的部分。請 AI 檢查是否清楚，但內容由你自己寫。
 
-```typescript
-import { redis } from '@/lib/redis';
+## 確認你懂了
 
-const KEY = 'card:messages';
+瀏覽次數和留言都放在 Redis，商品與訂單也可以這樣放嗎？
 
-type Message = { id: string; name: string; text: string; createdAt: string };
+<details>
+<summary>看答案</summary>
 
-export async function GET() {
-  // lrange() 取得 List 中所有元素（從最新到最舊）
-  const raw = await redis.lrange<string>(KEY, 0, -1);
-  const messages: Message[] = raw.map((item) =>
-    typeof item === 'string' ? JSON.parse(item) : item
-  );
-  return Response.json({ messages });
-}
+不建議。商品與訂單需要查詢、關聯和權限，適合放在資料庫。Redis 適合計數、短期資料，或少量簡單的清單。
 
-export async function POST(request: Request) {
-  const body = await request.json();
+</details>
 
-  if (!body.name || !body.text) {
-    return Response.json({ error: '缺少 name 或 text' }, { status: 400 });
-  }
+## 卡住時對照
 
-  const message: Message = {
-    id: crypto.randomUUID(),
-    name: String(body.name).slice(0, 20),    // 限制名稱長度
-    text: String(body.text).slice(0, 200),   // 限制留言長度
-    createdAt: new Date().toISOString(),
-  };
+先試著請 AI 修正，仍無法通過驗收再打開。
 
-  // lpush() 將新留言加到 List 最前面（最新的顯示在最上方）
-  await redis.lpush(KEY, JSON.stringify(message));
+<details>
+<summary>參考程式｜src/app/page.tsx</summary>
 
-  // 只保留最新的 50 則留言
-  await redis.ltrim(KEY, 0, 49);
+```tsx
+import Image from 'next/image'
+import { redis } from '@/lib/redis'
+import { MessageForm } from './message-form'
 
-  return Response.json(message, { status: 201 });
-}
-```
+export const dynamic = 'force-dynamic'
 
-### `src/app/api/upload/route.ts` — 大頭照上傳
-
-```typescript
-import { put } from '@vercel/blob';
-
-export async function POST(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const filename = searchParams.get('filename') ?? 'avatar.jpg';
-
-  if (!request.body) {
-    return Response.json({ error: '沒有檔案' }, { status: 400 });
-  }
-
-  const blob = await put(`avatars/${filename}`, request.body, {
-    access: 'public',
-  });
-
-  // 將新的 avatar URL 儲存到 Redis，方便首頁讀取
-  const { redis } = await import('@/lib/redis');
-  await redis.set('card:avatar', blob.url);
-
-  return Response.json({ url: blob.url });
-}
-```
-
-### `src/app/api/greeting/route.ts` — Edge 問候語
-
-```typescript
-export const runtime = 'edge';
-
-export async function GET(request: Request) {
-  const lang = request.headers.get('accept-language') ?? 'en';
-  const country = request.headers.get('x-vercel-ip-country') ?? '';
-
-  const greeting = lang.startsWith('zh') ? '你好' :
-                   lang.startsWith('ja') ? 'こんにちは' : 'Hello';
-
-  return Response.json({ greeting, country });
-}
-```
-
----
-
-## 步驟六：建立 React 元件
-
-### `src/components/ViewCounter.tsx` — 顯示瀏覽次數（Client Component）
-
-```typescript
-'use client';
-
-import { useEffect, useState } from 'react';
-
-export default function ViewCounter() {
-  const [views, setViews] = useState<number | null>(null);
-
-  useEffect(() => {
-    // 頁面載入後，呼叫 POST 讓計數 +1，並取得新的數字
-    fetch('/api/views', { method: 'POST' })
-      .then((r) => r.json())
-      .then((data) => setViews(data.views));
-  }, []);
-
-  if (views === null) return null;
-
-  return (
-    <p className="text-sm text-gray-500">
-      已被瀏覽 <span className="font-bold text-blue-600">{views}</span> 次
-    </p>
-  );
-}
-```
-
-### `src/components/Avatar.tsx` — 大頭照（含上傳）
-
-```typescript
-'use client';
-
-import { useState } from 'react';
-import Image from 'next/image';
-
-type Props = { initialUrl: string | null };
-
-export default function Avatar({ initialUrl }: Props) {
-  const [url, setUrl] = useState(initialUrl);
-  const [uploading, setUploading] = useState(false);
-
-  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setUploading(true);
-    try {
-      const res = await fetch(`/api/upload?filename=${encodeURIComponent(file.name)}`, {
-        method: 'POST',
-        body: file,
-      });
-      const data = await res.json();
-      setUrl(data.url);
-    } finally {
-      setUploading(false);
-    }
-  }
-
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="relative w-24 h-24">
-        {url ? (
-          <Image
-            src={url}
-            alt="大頭照"
-            fill
-            className="object-cover rounded-full"
-          />
-        ) : (
-          <div className="w-24 h-24 rounded-full bg-gray-200 flex items-center justify-center text-3xl">
-            👤
-          </div>
-        )}
-      </div>
-      <label className="cursor-pointer text-xs text-blue-600 hover:underline">
-        {uploading ? '上傳中...' : '更換大頭照'}
-        <input
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={handleFileChange}
-          disabled={uploading}
-        />
-      </label>
-    </div>
-  );
-}
-```
-
-### `src/components/MessageBoard.tsx` — 留言板（Client Component）
-
-```typescript
-'use client';
-
-import { useState } from 'react';
-
-type Message = { id: string; name: string; text: string; createdAt: string };
-
-type Props = { initialMessages: Message[] };
-
-export default function MessageBoard({ initialMessages }: Props) {
-  const [messages, setMessages] = useState(initialMessages);
-  const [name, setName] = useState('');
-  const [text, setText] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!name.trim() || !text.trim()) return;
-
-    setSubmitting(true);
-    try {
-      const res = await fetch('/api/messages', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: name.trim(), text: text.trim() }),
-      });
-      const newMsg = await res.json();
-      setMessages((prev) => [newMsg, ...prev]);
-      setText('');
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  return (
-    <section className="mt-8 w-full max-w-md">
-      <h2 className="text-lg font-bold mb-4">留言板</h2>
-
-      <form onSubmit={handleSubmit} className="flex gap-2 mb-6">
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="你的名字"
-          className="border rounded px-2 py-1 w-24 text-sm"
-          maxLength={20}
-        />
-        <input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="留言內容"
-          className="border rounded px-2 py-1 flex-1 text-sm"
-          maxLength={200}
-        />
-        <button
-          type="submit"
-          disabled={submitting || !name.trim() || !text.trim()}
-          className="bg-blue-600 text-white px-3 py-1 rounded text-sm disabled:opacity-50"
-        >
-          送出
-        </button>
-      </form>
-
-      <ul className="space-y-3">
-        {messages.map((msg) => (
-          <li key={msg.id} className="bg-gray-50 rounded p-3 text-sm">
-            <span className="font-semibold">{msg.name}：</span>
-            <span className="text-gray-700">{msg.text}</span>
-            <time className="block text-xs text-gray-400 mt-1">
-              {new Date(msg.createdAt).toLocaleString('zh-TW')}
-            </time>
-          </li>
-        ))}
-        {messages.length === 0 && (
-          <li className="text-gray-400 text-sm">還沒有留言，快來留下第一則！</li>
-        )}
-      </ul>
-    </section>
-  );
-}
-```
-
----
-
-## 步驟七：組合名片首頁
-
-**`src/app/page.tsx`** — Server Component，整合所有功能
-
-```typescript
-// src/app/page.tsx
-import { redis } from '@/lib/redis';
-import Avatar from '@/components/Avatar';
-import ViewCounter from '@/components/ViewCounter';
-import MessageBoard from '@/components/MessageBoard';
-
-// 不快取（每次請求都取得最新資料）
-export const revalidate = 0;
-
-type Message = { id: string; name: string; text: string; createdAt: string };
+type Message = { id: string; name: string; text: string }
 
 export default async function CardPage() {
-  // 在 Server Component 中直接讀取 Redis（不需要透過 fetch）
-  const [avatarUrl, rawMessages] = await Promise.all([
-    redis.get<string>('card:avatar'),
-    redis.lrange<string>('card:messages', 0, 19),
-  ]);
-
-  const messages: Message[] = rawMessages.map((item) =>
-    typeof item === 'string' ? JSON.parse(item) : item
-  );
-
-  return (
-    <main className="min-h-screen bg-gray-50 flex flex-col items-center py-12 px-4">
-      <div className="bg-white rounded-2xl shadow-md p-8 w-full max-w-md">
-
-        {/* 大頭照（Client Component，支援上傳） */}
-        <div className="flex flex-col items-center gap-2 mb-6">
-          <Avatar initialUrl={avatarUrl} />
-          <h1 className="text-2xl font-bold mt-2">王小明</h1>
-          <p className="text-gray-500">Full Stack Developer</p>
-          {/* 瀏覽計數（Client Component，頁面載入後 +1） */}
-          <ViewCounter />
-        </div>
-
-        {/* 留言板（Client Component，初始資料由 Server 傳入） */}
-        <MessageBoard initialMessages={messages} />
-      </div>
-    </main>
-  );
+  const [views, messages] = await Promise.all([
+    redis.incr('card:views'),
+    redis.lrange<Message>('card:messages', 0, 19)
+  ])
+  return <main className="mx-auto max-w-md p-8">
+    <Image src="/avatar.jpg" alt="大頭照" width={120} height={120}
+      className="rounded-full" />
+    <h1 className="text-2xl font-bold">晨光小店</h1>
+    <p>每天七點開始供應早餐</p>
+    <p>已被瀏覽 {views} 次</p>
+    <h2 className="mt-8 text-xl font-bold">留言</h2>
+    <MessageForm />
+    {messages.length ? <ul>{messages.map(m =>
+      <li key={m.id}><b>{m.name}</b>：{m.text}</li>)}</ul>
+      : <p>還沒有留言</p>}
+  </main>
 }
 ```
 
-### 架構重點：Server Component 傳初始資料給 Client Component
+</details>
 
-1. 伺服器元件（Server Component）`page.tsx` 直接向 Redis 讀取 `avatarUrl` 和 `messages`，省去額外的網路請求。
-2. 透過 `<Avatar initialUrl={avatarUrl} />` 和 `<MessageBoard initialMessages={messages} />` 將初始值交給用戶端元件（Client Component）。
-3. 顧客上傳或留言後，由對應元件更新畫面。
+<details>
+<summary>參考程式｜src/app/actions.ts</summary>
 
----
+```ts
+'use server'
 
-## 步驟八：更新 `next.config.ts`
+import { headers } from 'next/headers'
+import { revalidatePath } from 'next/cache'
+import { redis } from '@/lib/redis'
 
-```typescript
-// next.config.ts
-import type { NextConfig } from "next";
+export type Result = { error?: string }
 
-const nextConfig: NextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '*.public.blob.vercel-storage.com',
-      },
-    ],
-  },
-};
+export async function addMessage(_old: Result, form: FormData): Promise<Result> {
+  const name = String(form.get('name') ?? '').trim()
+  const text = String(form.get('text') ?? '').trim()
+  if (!name || name.length > 20 || !text || text.length > 200) {
+    return { error: '請填 20 字內的名字和 200 字內的留言' }
+  }
+  const list = await headers()
+  const ip = list.get('x-forwarded-for')?.split(',')[0].trim() || 'local'
+  const key = `limit:card:${ip}`
+  await redis.set(key, 0, { ex: 60, nx: true })
+  if (await redis.incr(key) > 3) return { error: '留言太頻繁，請一分鐘後再試' }
 
-export default nextConfig;
+  await redis.lpush('card:messages', { id: crypto.randomUUID(), name, text })
+  await redis.ltrim('card:messages', 0, 19)
+  revalidatePath('/')
+  return {}
+}
 ```
 
----
+</details>
 
-## 步驟九：本機測試
+<details>
+<summary>參考程式｜src/app/message-form.tsx</summary>
 
-```bash
-npm run dev
+```tsx
+'use client'
+
+import { useActionState } from 'react'
+import { addMessage } from './actions'
+
+export function MessageForm() {
+  const [state, action, pending] = useActionState(addMessage, {})
+  return <form action={action} className="my-4 space-y-2">
+    <input name="name" aria-label="名字" placeholder="名字"
+      maxLength={20} className="w-full border p-2" />
+    <input name="text" aria-label="留言" placeholder="留言"
+      maxLength={200} className="w-full border p-2" />
+    <button disabled={pending} className="bg-blue-700 px-4 py-2 text-white">
+      {pending ? '送出中' : '送出'}
+    </button>
+    <p role="alert" className="text-red-700">{state.error}</p>
+  </form>
+}
 ```
 
-前往 `http://localhost:3000`，依序測試：
+</details>
 
-1. **瀏覽計數**：重新整理頁面，確認數字增加
-2. **大頭照上傳**：點擊「更換大頭照」，上傳圖片，確認顯示
-3. **留言板**：填入名字和內容，點擊送出，確認留言出現
-4. **留言持久化**：重新整理頁面後，留言依然存在（存在 Redis）
+<details>
+<summary>參考程式｜src/lib/redis.ts</summary>
 
----
+```ts
+import { Redis } from '@upstash/redis'
 
-## 步驟十：部署到 Vercel
-
-```bash
-vercel --prod
+export const redis = Redis.fromEnv()
 ```
 
-部署完成後，前往 Vercel 給你的網址（例如 `https://my-card-xxx.vercel.app`），用手機掃 QR Code 分享給同學！
+</details>
 
----
-
-## 常見問題
-
-**Q：重新整理後大頭照消失了？**
-A：確認 `vercel env pull` 已執行，`.env.local` 中有 `BLOB_READ_WRITE_TOKEN`。本機需要 Token 才能讀取。
-
-**Q：留言板新增後沒有顯示？**
-A：確認 `.env.local` 中有 Upstash 的兩個環境變數。
-
-**Q：上傳圖片後顯示 `Invalid src prop`？**
-A：確認 `next.config.ts` 的 `remotePatterns` 已加入 `*.public.blob.vercel-storage.com`。
-
----
-
-[回到第 10 章主題](../../A-伺服器端與API/10-Next.js-Vercel生態系與雲端服務整合/主題.md)
-
-[返回F-測試與維護](../README.md)
+[返回選修 F](../README.md)

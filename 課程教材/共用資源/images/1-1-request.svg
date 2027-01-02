@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 450" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>瀏覽器取得並顯示網頁</title>
+<desc>瀏覽器向伺服器要求網頁，伺服器回傳檔案，瀏覽器畫出畫面。</desc>
+<defs><marker id="h155ab0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#155ab0"/></marker><marker id="h087055" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087055"/></marker><marker id="h42596e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#42596e"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">瀏覽器取得並顯示網頁</text>
+<rect x="44" y="110" width="300" height="150" rx="14" fill="#e8f0fb" stroke="#155ab0" stroke-width="2"/>
+<text x="194" y="163" font-size="26" font-weight="700" fill="#155ab0" text-anchor="middle">瀏覽器</text>
+<text x="194" y="195" font-size="22" fill="#102d48" text-anchor="middle">Chrome、Edge</text>
+<text x="194" y="227" font-size="22" fill="#102d48" text-anchor="middle">像顧客</text>
+<rect x="856" y="110" width="300" height="150" rx="14" fill="#f3f6f9" stroke="#153356" stroke-width="2"/>
+<text x="1006" y="163" font-size="26" font-weight="700" fill="#153356" text-anchor="middle">伺服器</text>
+<text x="1006" y="195" font-size="22" fill="#102d48" text-anchor="middle">Live Server</text>
+<text x="1006" y="227" font-size="22" fill="#102d48" text-anchor="middle">像廚房</text>
+<path d="M356 150H844" fill="none" stroke="#155ab0" stroke-width="4" marker-end="url(#h155ab0)"/>
+<text x="600" y="136" font-size="25" font-weight="700" fill="#155ab0" text-anchor="middle">1　我要 index.html</text>
+<path d="M844 224H356" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<text x="600" y="210" font-size="25" font-weight="700" fill="#087055" text-anchor="middle">2　把檔案送過去</text>
+<path d="M194 260V306" fill="none" stroke="#42596e" stroke-width="4" marker-end="url(#h42596e)"/>
+<rect x="44" y="318" width="300" height="100" rx="14" fill="#fff" stroke="#42596e" stroke-width="2"/>
+<rect x="44" y="318" width="300" height="30" rx="10" fill="#f3f6f9" stroke="#42596e" stroke-width="2"/>
+<text x="60" y="341" font-size="19" fill="#102d48">晨光小店</text>
+<text x="194" y="392" font-size="30" font-weight="700" fill="#102d48" text-anchor="middle">美式咖啡</text>
+<text x="376" y="378" font-size="25" font-weight="700" fill="#102d48">3　瀏覽器把標籤畫成看得懂的畫面</text>
+</svg>

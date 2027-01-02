@@ -1,81 +1,105 @@
-# 範例 1：Tailwind Play CDN 入門
+# 範例 1｜用 Tailwind 做商品卡片
 
-## 目標
+店長說：「卡片再寬鬆一點，手機要上下排。」看懂類別名稱，你就能準確告訴 AI 要改哪裡。
 
-用**一個** `index.html`，透過 [Tailwind Play CDN](https://tailwindcss.com/docs/installation/play-cdn) 在瀏覽器裡直接試 utility class，不必安裝 Node 或打包工具。
+**開始前要有**　VS Code 與 Live Server。
 
-### 官方學習資源（網址）
+**本章位置**　新資料夾 `shop/tailwind-card/index.html`
 
-- [Tailwind CSS 官網](https://tailwindcss.com)
-- [Tailwind CSS 文件（Docs）](https://tailwindcss.com/docs) — utility、主題與安裝方式皆以文件為準
-- [Play CDN 說明](https://tailwindcss.com/docs/installation/play-cdn) — 與本範例相同的 CDN 引入方式
+## 你要懂的 20%
 
-> **注意**：CDN 適合學習與快速原型；正式產品多半會用建置工具（例如 Vite）與 Tailwind 的完整設定，見官方文件與本講義後續章節。
+一般 CSS 先取名字，再到另一個檔案寫樣式。Tailwind 把樣式做成很多小標籤，直接貼在元素上。
 
-## 步驟 1：建立 `index.html`
+類別名稱可以拆開來讀：
 
-在 `<head>` 內加入 Play CDN 的 `<script>`（官方建議放在 `head`）。下方示範一個含標題、卡片式區塊與簡單 Flex 排版的頁面。
+| 類別 | 讀法 |
+| --- | --- |
+| `p-4` | 內距（padding）第 4 級，等於 16px |
+| `mt-2` | 上方外距（margin-top）第 2 級，等於 8px |
+| `text-xl` | 文字特大 |
+| `bg-blue-700` | 藍色背景，數字越大越深 |
+| `md:flex` | 螢幕寬度 768px **以上**才左右排列 |
+| `hover:bg-blue-800` | 滑鼠移過去時變深 |
 
-```html
-<!DOCTYPE html>
+**沒有前綴的樣式先套用到手機**，再用 `md:` 補上大螢幕的樣子。
+
+## 交給 AI 的 80%
+
+```text
+建立一個 index.html，用 Tailwind CSS 做一張早餐商品卡片：
+在 head 載入 https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4
+內容是紅茶、40 元、「冷泡茶葉」和「加入」按鈕，左側放一塊色塊代替照片。
+手機上下排列，768px 以上左右排列。
+按鈕要有滑鼠移過和鍵盤聚焦的樣式。只用 Tailwind 類別，不要另外寫 CSS。
+完成後用表格解釋你用到的每一種類別。
+```
+
+## 你來驗收
+
+| 操作 | 應看到 |
+| --- | --- |
+| 用 Live Server 開啟 | 卡片有圓角、陰影和間距 |
+| 把視窗縮到手機寬度 | 色塊在上，文字在下 |
+| 把視窗拉寬 | 左右排列 |
+| 按 `Tab` 移到按鈕 | 看得到聚焦的外框 |
+| 親手把 `p-6` 改成 `p-10` | 內部變寬鬆，其他不變 |
+
+通過後保留這個檔案。
+
+**不對時這樣說**　「手機也變成左右排列。請讓沒有前綴的類別負責手機版，只用 md: 設定大螢幕。」
+
+## 換你試試
+
+不看答案，先寫出你要的類別，再請 AI 檢查：「文字置中、上方外距 24px、大螢幕才顯示。」
+
+<details>
+<summary>核對想法</summary>
+
+`text-center mt-6 hidden md:block`。一級是 4px，所以 24px 是第 6 級。
+
+</details>
+
+## 確認你懂了
+
+這個網頁可以直接用 CDN 版本正式上線嗎？
+
+<details>
+<summary>看答案</summary>
+
+不建議。CDN 版本會在瀏覽器即時產生樣式，官方只提供開發使用。正式專案要安裝 Tailwind，打包時只留下用到的樣式。
+
+</details>
+
+## 卡住時對照
+
+先試著請 AI 修正，仍無法通過驗收再打開。
+
+<details>
+<summary>參考程式｜index.html</summary>
+
+```
+<!doctype html>
 <html lang="zh-Hant">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tailwind CDN 試作</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-  </head>
-  <body class="min-h-screen bg-slate-100 text-slate-900">
-    <header class="border-b border-slate-200 bg-white px-4 py-4 shadow-sm">
-      <h1 class="text-2xl font-bold tracking-tight">Tailwind 入門</h1>
-      <p class="mt-1 text-sm text-slate-600">Utility class 直接寫在 HTML 上。</p>
-    </header>
-
-    <main class="mx-auto max-w-2xl px-4 py-8">
-      <section
-        class="rounded-xl border border-slate-200 bg-white p-6 shadow-md"
-      >
-        <h2 class="text-lg font-semibold text-slate-800">小卡片</h2>
-        <p class="mt-2 text-slate-600">
-          <code class="rounded bg-slate-100 px-1 py-0.5 text-sm">p-6</code>
-          表示 padding、
-          <code class="rounded bg-slate-100 px-1 py-0.5 text-sm">rounded-xl</code>
-          表示圓角。
-        </p>
-        <div class="mt-4 flex flex-wrap gap-2">
-          <span class="rounded-full bg-emerald-100 px-3 py-1 text-sm text-emerald-800"
-            >標籤 A</span
-          >
-          <span class="rounded-full bg-sky-100 px-3 py-1 text-sm text-sky-800"
-            >標籤 B</span
-          >
-        </div>
-      </section>
-    </main>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>商品卡片</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-slate-100 p-4">
+  <article class="mx-auto max-w-2xl overflow-hidden rounded-xl bg-white shadow md:flex">
+    <div class="h-40 bg-amber-700 md:h-auto md:w-48"></div>
+    <div class="p-6">
+      <h1 class="text-xl font-bold">紅茶</h1>
+      <p class="mt-2 text-slate-700">冷泡茶葉</p>
+      <p class="mt-4 text-lg">40 元</p>
+      <button class="mt-4 rounded bg-blue-700 px-4 py-2 text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">加入</button>
+    </div>
+  </article>
+</body>
 </html>
 ```
 
-## 步驟 2：對照幾個概念（不深講）
+</details>
 
-| 你在 HTML 上看到的 | 大致在做什麼 |
-|-------------------|-------------|
-| `p-6`、`px-4`、`py-8` | 內距（padding），數字對應設計系統的刻度 |
-| `text-2xl`、`font-bold` | 字級與字重 |
-| `bg-slate-100`、`text-slate-600` | 背景與文字顏色（slate 為內建色票之一） |
-| `flex`、`gap-2`、`flex-wrap` | Flexbox：橫向排列、間距、換行 |
-| `max-w-2xl`、`mx-auto` | 最大寬度與水平置中 |
-| `rounded-xl`、`shadow-md`、`border` | 圓角、陰影、邊框 |
-
-完整列表以 [Tailwind 官方文件](https://tailwindcss.com/docs) 為準；初學時可先「改幾個 class 看畫面變化」，再查文件名稱。
-
-## 步驟 3：在瀏覽器開啟
-
-雙擊或用瀏覽器開啟 `index.html`。修改 class 後重新整理即可。
-
-## 小結
-
-- Tailwind 把樣式拆成大量**可組合的 utility**，寫在標籤的 `class` 裡。
-- Play CDN 讓你在**沒有 Node** 的情況下先體驗語法；下一章 [00 - HTML + CSS + JavaScript](../../../01-網頁基礎/延伸實作/00-HTML-CSS-JavaScript/README.md) 回到純三件套與 **ES Module** 的 JavaScript。
-
-[返回E-前端進階](../README.md)
+[返回單元](README.md) · [返回選修 E](../README.md)

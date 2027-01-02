@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>修改時，門鎖檢查兩次</title>
+<desc>using 檢查原本資料的擁有者，with check 檢查新資料的擁有者。</desc>
+<defs><marker id="h42596e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#42596e"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">修改時，門鎖檢查兩次</text>
+<rect x="44" y="120" width="250" height="120" rx="14" fill="#f3f6f9" stroke="#42596e" stroke-width="2"/>
+<text x="169" y="158" font-size="26" font-weight="700" fill="#42596e" text-anchor="middle">原本的資料</text>
+<text x="169" y="190" font-size="22" fill="#102d48" text-anchor="middle">擁有者：甲</text>
+<text x="169" y="222" font-size="22" fill="#102d48" text-anchor="middle">90 元</text>
+<path d="M294 180H356" fill="none" stroke="#42596e" stroke-width="4" marker-end="url(#h42596e)"/>
+<rect x="368" y="120" width="210" height="120" rx="14" fill="#155ab0" stroke="#155ab0" stroke-width="2"/>
+<text x="473" y="174" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">using</text>
+<text x="473" y="206" font-size="22" fill="#fff" text-anchor="middle">能碰這筆嗎？</text>
+<path d="M578 180H640" fill="none" stroke="#42596e" stroke-width="4" marker-end="url(#h42596e)"/>
+<rect x="652" y="120" width="210" height="120" rx="14" fill="#f3f6f9" stroke="#42596e" stroke-width="2"/>
+<text x="757" y="158" font-size="26" font-weight="700" fill="#42596e" text-anchor="middle">新的資料</text>
+<text x="757" y="190" font-size="22" fill="#102d48" text-anchor="middle">擁有者：甲</text>
+<text x="757" y="222" font-size="22" fill="#102d48" text-anchor="middle">95 元</text>
+<path d="M862 180H912" fill="none" stroke="#42596e" stroke-width="4" marker-end="url(#h42596e)"/>
+<rect x="924" y="120" width="232" height="120" rx="14" fill="#713fa1" stroke="#713fa1" stroke-width="2"/>
+<text x="1040" y="174" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">with check</text>
+<text x="1040" y="206" font-size="22" fill="#fff" text-anchor="middle">能改成這樣嗎？</text>
+<rect x="44" y="290" width="1112" height="60" rx="14" fill="#e6f4ef" stroke="#087055" stroke-width="2"/>
+<text x="66" y="329" font-size="24" font-weight="700" fill="#102d48">甲：90 → 95 元</text>
+<text x="420" y="329" font-size="24" fill="#102d48">兩關都通過</text>
+<text x="1134" y="329" font-size="25" font-weight="700" fill="#087055" text-anchor="end">保存</text>
+<rect x="44" y="362" width="1112" height="60" rx="14" fill="#fbeaea" stroke="#b32d32" stroke-width="2"/>
+<text x="66" y="401" font-size="24" font-weight="700" fill="#102d48">乙：改甲的冷萃</text>
+<text x="420" y="401" font-size="24" fill="#102d48">using 不通過，找不到可以改的資料</text>
+<text x="1134" y="401" font-size="25" font-weight="700" fill="#b32d32" text-anchor="end">影響零筆</text>
+<rect x="44" y="434" width="1112" height="54" rx="14" fill="#fbeaea" stroke="#b32d32" stroke-width="2"/>
+<text x="66" y="470" font-size="24" font-weight="700" fill="#102d48">甲：把擁有者換成乙</text>
+<text x="420" y="470" font-size="24" fill="#102d48">with check 不通過</text>
+<text x="1134" y="470" font-size="25" font-weight="700" fill="#b32d32" text-anchor="end">拒絕</text>
+</svg>

@@ -1,97 +1,97 @@
-# 範例 7：`memo`、key 與列表效能
+# 範例 7｜清單的 key 與重新繪製
 
-## 目標
+在清單最前面插入新品後，店員寫給拿鐵的備註跑到別的商品上。本章先修正這個問題，再觀察重新繪製。
 
-認識 **`React.memo`** 如何減少**不必要的子元件重繪**，以及列表渲染時 **`key`** 的正確使用；並建立簡單的**效能除錯**觀念（Profiler 選讀）。
+**開始前要有**　完成範例 3。
 
----
+**本章位置**　`src/components/ListDemo.tsx`
 
-## 前置條件
+## 你要懂的 20%
 
-- 已完成 [範例 6：children 與組合模式](範例6-children與組合模式.md)
-- 建議已讀 [範例 2：useMemo 與 useCallback](範例2-useMemo與useCallback.md)
+**先求正確：key 是商品的身分證。** React 用 `key` 辨認「這一列是同一件商品」。用排列順序當 key，前面插入一筆後，每個人的號碼都變了，輸入內容就會對錯人。
 
----
+**再談效能：重新繪製不等於變慢。** 父元件更新時，子元件預設會跟著執行一次，通常非常快。`memo` 可以在 Props 相同時略過。
 
-## 步驟 1：`React.memo`
+**看懂這幾行**
 
 ```tsx
-import { memo } from 'react'
+const Row = memo(function Row({ name }: { name: string }) { … })
 
-type Props = { id: number; label: string }
-
-export const Row = memo(function Row({ id, label }: Props) {
-  console.log('render Row', id)
-  return <li>{label}</li>
-})
+{items.map(p => <Row key={p.id} name={p.name} />)}
 ```
 
-- 包裝後，若 **props 淺比較** 與上次相同，**不會**重繪該元件。
-- 若 props 傳入**每次新建**的物件或函式，`memo` 仍會視為改變 → 可搭配 `useCallback` / `useMemo`（見範例 2）。
+- `key` 用資料本身的編號，不用 `map` 的順序。
+- `memo` 比較前後的 Props，相同就沿用上次的畫面。
 
----
+## 交給 AI 的 80%
 
-## 步驟 2：列表與 `key`
+```text
+新增 src/components/ListDemo.tsx 並顯示在 App：
+清單有美式咖啡和拿鐵，每一列有品名和備註輸入欄。
+「插入新品」在最前面加入一筆，編號不可重複。
+「來客」按鈕只讓另一個數字加一，和清單無關。
+Row 用 memo 包住，執行時用 console.log 印出品名，方便觀察。
+key 使用商品編號。
+```
+
+## 你來驗收
+
+| 操作 | 應看到 |
+| --- | --- |
+| 在拿鐵的備註輸入「少冰」，再按「插入新品」 | 「少冰」仍在拿鐵那一列 |
+| 清空 Console，按三次「來客」 | 沒有新的繪製紀錄 |
+| 按「插入新品」 | 只印出新品 |
+| 把 `key` 暫時改成順序，重做第一項 | 備註跑到錯的商品 |
+
+復原後提交「加入清單 key 練習」。開發模式第一次載入時，紀錄可能出現兩次，這是 React 的檢查機制。
+
+**不對時這樣說**　「插入新品後備註對錯商品。請檢查 key 是不是用了陣列順序，改用商品自己的 id。」
+
+## 換你試試
+
+拿掉 `memo`，再按「來客」觀察紀錄，然後復原。你感覺得到速度差異嗎？
+
+## 確認你懂了
+
+清單只會顯示，永遠不會新增、刪除或排序，可以用順序當 key 嗎？
+
+<details>
+<summary>看答案</summary>
+
+可以，這時順序不會改變。但需求常常會變，資料有編號時直接使用編號比較安全。
+
+</details>
+
+## 卡住時對照
+
+先試著請 AI 修正，仍無法通過驗收再打開。
+
+<details>
+<summary>參考程式｜src/components/ListDemo.tsx</summary>
 
 ```tsx
-function List({ items }: { items: { id: number; text: string }[] }) {
-  return (
-    <ul>
-      {items.map((item) => (
-        <Row key={item.id} id={item.id} label={item.text} />
-      ))}
-    </ul>
-  )
+import { memo, useState } from 'react'
+
+const Row = memo(function Row({ name }: { name: string }) {
+  console.log('繪製', name)
+  return <li>{name} <input aria-label={`${name}備註`} /></li>
+})
+
+export function ListDemo() {
+  const [items, setItems] = useState([
+    { id: 1, name: '美式咖啡' }, { id: 2, name: '拿鐵' }
+  ])
+  const [count, setCount] = useState(0)
+  const add = () => setItems(old =>
+    [{ id: old.length + 1, name: `新品${old.length + 1}` }, ...old])
+  return <section>
+    <button onClick={() => setCount(count + 1)}>來客 {count}</button>
+    <button onClick={add}>插入新品</button>
+    <ul>{items.map(p => <Row key={p.id} name={p.name} />)}</ul>
+  </section>
 }
 ```
 
-- **`key` 必須穩定**且在列表中**唯一**：協助 React 對應「哪一筆資料」對應哪一個元件實例。
-- **不要用陣列索引**當 `key`（若列表會排序、插入、刪除），否則狀態可能錯亂。
-- `key` 不會傳進子元件 props，僅供 React 使用。
+</details>
 
----
-
-## 步驟 3：何時需要 `memo`？
-
-| 情況 | 建議 |
-|------|------|
-| 子元件很重、父常重繪 | 考慮 `memo` + 穩定 props |
-| 子元件極輕量 | 不必過度優化 |
-| 過度使用 | 程式變難讀，先以 Profiler 確認瓶頸 |
-
----
-
-## 步驟 4：React DevTools Profiler（選讀）
-
-安裝 [React Developer Tools](https://react.dev/learn/react-developer-tools)，使用 **Profiler** 錄製互動，查看「哪個元件 render 了幾次」，再決定是否加 `memo`/`useCallback`。
-
----
-
-## 重點整理
-
-| 主題 | 重點 |
-|------|------|
-| `memo` | props 未變則跳過重繪 |
-| `key` | 穩定、唯一，不要用 index（若列表會變動） |
-| `key` | 不會傳入子元件 |
-
----
-
-## 小練習
-
-1. 父元件每秒 `setState` 更新「時間字串」，子列表用 `memo` 包裝，確認 `Row` 是否在 props 未變時不重繪。
-2. 故意用 `index` 作 `key` 並在列表**開頭插入**新項目，觀察輸入框狀態是否錯位（若 `Row` 內有 input）。
-
----
-
-## 完成
-
-**恭喜！你已完成 09 - React 單元（進階）的範例 0～7。**
-
-建議搭配 [08 - TypeScript 語法](../08-TypeScript語法/主題.md) 為 Props 與 Hook 回傳值加上型別，並在實際專案中透過 [06 - Remix](../06-remix/主題.md)、[07 - Next.js](../../../04-Next.js與Vercel/延伸實作/07-Next.js/主題.md) 驗證所學。
-
----
-
-[上一範例：範例 6 - children 與組合模式](範例6-children與組合模式.md) | [回到本章主題](主題.md)
-
-[返回E-前端進階](../README.md)
+[上一篇｜範例 3](範例3-Context與狀態共享.md) · [返回單元](主題.md) · [下一篇｜範例 2](範例2-useMemo與useCallback.md)

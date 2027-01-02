@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>一筆物件與整份陣列</title>
+<desc>物件是一件商品，陣列依順序放四件商品，再逐筆產生卡片。</desc>
+<defs><marker id="h087055" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087055"/></marker><marker id="h42596e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#42596e"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">一筆物件與整份陣列</text>
+<text x="44" y="120" font-size="26" font-weight="700" fill="#155ab0">陣列 [ ]：一疊資料卡</text>
+<rect x="44" y="138" width="620" height="330" rx="14" fill="#e8f0fb" stroke="#155ab0" stroke-width="2"/>
+<rect x="70" y="158" width="568" height="60" rx="14" fill="#fff" stroke="#b9c6d2" stroke-width="2"/>
+<text x="92" y="197" font-size="22" font-weight="700" fill="#42596e">id 1</text>
+<text x="200" y="197" font-size="23" fill="#102d48">name 美式咖啡</text>
+<text x="450" y="197" font-size="23" fill="#102d48">price 60</text>
+<rect x="70" y="233" width="568" height="60" rx="14" fill="#fff" stroke="#b9c6d2" stroke-width="2"/>
+<text x="92" y="272" font-size="22" font-weight="700" fill="#42596e">id 2</text>
+<text x="200" y="272" font-size="23" fill="#102d48">name 拿鐵</text>
+<text x="450" y="272" font-size="23" fill="#102d48">price 85</text>
+<rect x="70" y="308" width="568" height="60" rx="14" fill="#fff" stroke="#087055" stroke-width="5"/>
+<text x="92" y="347" font-size="22" font-weight="700" fill="#42596e">id 3</text>
+<text x="200" y="347" font-size="23" fill="#102d48">name 紅茶</text>
+<text x="450" y="347" font-size="23" fill="#102d48">price 40</text>
+<rect x="70" y="383" width="568" height="60" rx="14" fill="#fff" stroke="#b9c6d2" stroke-width="2"/>
+<text x="92" y="422" font-size="22" font-weight="700" fill="#42596e">id 4</text>
+<text x="200" y="422" font-size="23" fill="#102d48">name 三明治</text>
+<text x="450" y="422" font-size="23" fill="#102d48">price 75</text>
+<path d="M676 338H800" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<text x="738" y="318" font-size="22" font-weight="700" fill="#087055" text-anchor="middle">取出一筆</text>
+<text x="820" y="120" font-size="26" font-weight="700" fill="#087055">物件 { }：一張資料卡</text>
+<rect x="820" y="138" width="336" height="160" rx="14" fill="#e6f4ef" stroke="#087055" stroke-width="2"/>
+<text x="844" y="188" font-size="24" fill="#102d48" font-family="ui-monospace, Menlo, Consolas, 'Noto Sans TC', 'PingFang TC', monospace" xml:space="preserve">p.name</text>
+<text x="984" y="188" font-size="24" fill="#102d48">→ 紅茶</text>
+<text x="844" y="248" font-size="24" fill="#102d48" font-family="ui-monospace, Menlo, Consolas, 'Noto Sans TC', 'PingFang TC', monospace" xml:space="preserve">p.price</text>
+<text x="984" y="248" font-size="24" fill="#102d48">→ 40</text>
+<path d="M988 298V344" fill="none" stroke="#42596e" stroke-width="4" marker-end="url(#h42596e)"/>
+<rect x="820" y="356" width="336" height="112" rx="14" fill="#fff" stroke="#42596e" stroke-width="2"/>
+<text x="988" y="402" font-size="28" font-weight="700" fill="#102d48" text-anchor="middle">紅茶</text>
+<text x="988" y="442" font-size="24" fill="#102d48" text-anchor="middle">40 元</text>
+</svg>

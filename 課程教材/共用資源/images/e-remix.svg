@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>讀資料走 loader，送資料走 action</title>
+<desc>開啟頁面先執行 loader，送出表單執行 action，結果再交給頁面元件。</desc>
+<defs><marker id="h155ab0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#155ab0"/></marker><marker id="h087055" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087055"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">讀資料走 loader，送資料走 action</text>
+<rect x="44" y="100" width="260" height="110" rx="14" fill="#e8f0fb" stroke="#155ab0" stroke-width="2"/>
+<text x="174" y="149" font-size="26" font-weight="700" fill="#155ab0" text-anchor="middle">開啟頁面</text>
+<text x="174" y="181" font-size="22" fill="#102d48" text-anchor="middle">/products</text>
+<path d="M304 155H404" fill="none" stroke="#155ab0" stroke-width="4" marker-end="url(#h155ab0)"/>
+<rect x="416" y="100" width="300" height="110" rx="14" fill="#155ab0" stroke="#155ab0" stroke-width="2"/>
+<text x="566" y="149" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">loader</text>
+<text x="566" y="181" font-size="22" fill="#fff" text-anchor="middle">在伺服器讀資料</text>
+<path d="M716 155H790V200H834" fill="none" stroke="#155ab0" stroke-width="4" marker-end="url(#h155ab0)"/>
+<text x="730" y="138" font-size="21" font-weight="700" fill="#155ab0" font-family="ui-monospace, Menlo, Consolas, 'Noto Sans TC', 'PingFang TC', monospace" xml:space="preserve">loaderData</text>
+<rect x="44" y="270" width="260" height="110" rx="14" fill="#e6f4ef" stroke="#087055" stroke-width="2"/>
+<text x="174" y="319" font-size="26" font-weight="700" fill="#087055" text-anchor="middle">送出表單</text>
+<text x="174" y="351" font-size="22" fill="#102d48" text-anchor="middle">/contact</text>
+<path d="M304 325H404" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<rect x="416" y="270" width="300" height="110" rx="14" fill="#087055" stroke="#087055" stroke-width="2"/>
+<text x="566" y="319" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">action</text>
+<text x="566" y="351" font-size="22" fill="#fff" text-anchor="middle">在伺服器檢查</text>
+<path d="M716 325H790V280H834" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<text x="730" y="358" font-size="21" font-weight="700" fill="#087055" font-family="ui-monospace, Menlo, Consolas, 'Noto Sans TC', 'PingFang TC', monospace" xml:space="preserve">actionData</text>
+<rect x="846" y="170" width="310" height="140" rx="14" fill="#153356" stroke="#153356" stroke-width="2"/>
+<text x="1001" y="234" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">頁面元件</text>
+<text x="1001" y="266" font-size="22" fill="#fff" text-anchor="middle">顯示資料或訊息</text>
+</svg>

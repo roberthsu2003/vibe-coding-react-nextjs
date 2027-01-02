@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>商品卡片的巢狀結構</title>
+<desc>body 裡有 article，article 裡依序放圖示、品名與價格。</desc>
+<defs><marker id="h42596e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#42596e"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">商品卡片的巢狀結構</text>
+<rect x="44" y="96" width="620" height="340" rx="14" fill="#f3f6f9" stroke="#42596e" stroke-width="2"/>
+<text x="64" y="132" font-size="23" font-weight="700" fill="#42596e">&lt;body&gt;　整個頁面</text>
+<rect x="84" y="152" width="540" height="262" rx="14" fill="#e8f0fb" stroke="#155ab0" stroke-width="2"/>
+<text x="104" y="188" font-size="23" font-weight="700" fill="#155ab0">&lt;article&gt;　一件商品</text>
+<rect x="124" y="206" width="460" height="54" rx="14" fill="#fff" stroke="#087055" stroke-width="2"/>
+<text x="144" y="242" font-size="23" font-weight="700" fill="#087055" font-family="ui-monospace, Menlo, Consolas, 'Noto Sans TC', 'PingFang TC', monospace" xml:space="preserve">&lt;div&gt;</text>
+<text x="300" y="242" font-size="24" fill="#102d48">圖示 ☕</text>
+<rect x="124" y="272" width="460" height="54" rx="14" fill="#fff" stroke="#087055" stroke-width="2"/>
+<text x="144" y="308" font-size="23" font-weight="700" fill="#087055" font-family="ui-monospace, Menlo, Consolas, 'Noto Sans TC', 'PingFang TC', monospace" xml:space="preserve">&lt;h2&gt;</text>
+<text x="300" y="308" font-size="24" fill="#102d48">美式咖啡</text>
+<rect x="124" y="338" width="460" height="54" rx="14" fill="#fff" stroke="#087055" stroke-width="2"/>
+<text x="144" y="374" font-size="23" font-weight="700" fill="#087055" font-family="ui-monospace, Menlo, Consolas, 'Noto Sans TC', 'PingFang TC', monospace" xml:space="preserve">&lt;p&gt;</text>
+<text x="300" y="374" font-size="24" fill="#102d48">60 元</text>
+<path d="M676 283H756" fill="none" stroke="#42596e" stroke-width="4" marker-end="url(#h42596e)"/>
+<text x="716" y="262" font-size="22" fill="#42596e" text-anchor="middle">顯示</text>
+<rect x="770" y="130" width="386" height="290" rx="14" fill="#fff" stroke="#42596e" stroke-width="2"/>
+<text x="963" y="218" font-size="54" fill="#102d48" text-anchor="middle">☕</text>
+<text x="963" y="300" font-size="34" font-weight="700" fill="#102d48" text-anchor="middle">美式咖啡</text>
+<text x="963" y="354" font-size="26" fill="#102d48" text-anchor="middle">60 元</text>
+</svg>

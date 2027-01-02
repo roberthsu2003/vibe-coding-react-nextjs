@@ -1,29 +1,97 @@
 # 選修 A｜設計商品應用程式介面（API）
 
-[選修總覽](../README.md) · [動手做](#動手做讀取公開商品) · [延伸講義](#延伸講義) · [課堂練習](#課堂練習三選一)
+店員想讓另一套點餐工具讀取早餐型錄。它不需要網頁，只需要資料。你要提供一個可以搜尋的網址，並讓對方分得清「查無資料」、「輸入錯誤」和「服務故障」。
 
-店員想讓另一套工具讀取早餐型錄。你要提供可搜尋的商品清單，並讓對方分清查無資料、輸入錯誤與服務失敗。
+**開始前要有**　第 4 階段 `product-next` 的練習副本，做法見[選修總覽](../README.md)。
 
-**開始前要有**　第 4 階段 product-next 的練習副本、Node.js 與 Postman。先執行 `npm install`，保留原本的商品頁。
+**本章位置**　`app/api/products/route.ts`
 
-## 你要理解的 20%
+## 你要懂的 20%
 
-用 Next.js 路由處理函式（Route Handler）接收請求。超文字傳輸協定（HTTP）的方法表示要做的事，狀態碼表示結果。資料交換格式（JSON）只放前端需要的欄位。
+網頁給人看，**應用程式介面（API）給程式看**。它像餐廳的出餐口：對方照規定點餐，你照規定出餐。
 
-## 動手做｜讀取公開商品
+在 Next.js，資料夾裡放 `page.tsx` 會得到網頁，放 `route.ts` 就會得到 API，稱為路由處理函式（Route Handler）。
 
-1. 先執行 `npm run dev`。在網址後加 `/api/products?q=紅茶`，確認還沒有這條路徑。
-2. 將下列提示詞交給人工智慧（AI）工具。請先讀懂計畫，操作只限練習副本。
+![請求送到 API 後可能得到的狀態碼](../../共用資源/images/a-http-status.svg)
 
-```text
-我正在做商品管理系統的練習副本。
-新增 app/api/products/route.ts，沿用 readProducts。只接受一個最多 30 字的 q。
-保留商品詳細頁，回應不可包含庫存，錯誤不可帶出內部資訊。
-以紅茶、牛奶和重複參數分別測試。
-請先說明修改位置和測試步驟，不改檔也不上傳。
+設計 API 只要先回答三件事：
+
+- **對方想做什麼**：`GET` 是讀取，`POST` 是新增。
+- **結果如何**：狀態碼 200 成功、400 是對方送錯、500 是你這邊出錯。
+- **回傳什麼**：資料格式用 JSON，只放對方需要的欄位，不放庫存。
+
+**看懂這幾行**
+
+```ts
+const values = new URL(request.url).searchParams.getAll('q')
+if (values.length > 1 || q.length > 30) {
+  return Response.json({ error: '請檢查搜尋條件' }, { status: 400 })
+}
 ```
 
-3. 在 `app/api/products/route.ts` 貼入以下完整內容。
+- `searchParams` 是網址 `?` 後面的條件。`?q=紅茶` 的 `q` 就是紅茶。
+- 先檢查，不合格就提早回傳 400，後面的程式不會執行。
+
+## 交給 AI 的 80%
+
+```text
+在這份 Next.js 專案新增 app/api/products/route.ts，只提供 GET。
+沿用 app/products/data.ts 的 readProducts，不要重寫讀檔。
+可用網址參數 q 搜尋品名，最多 30 字。q 重複出現或太長時回傳 400。
+找不到商品時回傳 200 和空陣列。讀取失敗時回傳 500 和固定訊息。
+回應不可以包含庫存，也不要帶出檔案路徑等內部資訊。
+保留原本的商品頁，完成後列出測試網址。
+```
+
+## 你來驗收
+
+| 操作 | 應看到 |
+| --- | --- |
+| 開啟 `/api/products` | 四筆商品，沒有庫存欄位 |
+| 開啟 `/api/products?q=紅茶` | 一筆，售價 40 |
+| 開啟 `/api/products?q=牛奶` | 空陣列 `[]`，狀態碼 200 |
+| 開啟 `/api/products?q=a&q=b` | 狀態碼 400，「請檢查搜尋條件」 |
+| 用 Postman 對同一網址送出 `POST` | 狀態碼 405 |
+| 開啟原本的 `/products` | 商品頁照常顯示 |
+
+狀態碼在開發人員工具的「網路（Network）」分頁查看。通過後提交「新增商品查詢 API」。
+
+**不對時這樣說**　「開啟 /api/products 得到 404。請確認這個專案使用 app 還是 src/app，route.ts 是否放在正確的那一個資料夾。」
+
+## 換你試試
+
+加入分類條件 `category`。搜尋「咖啡」並選「輕食」時，應得到空陣列和 200。
+
+再想一想：如果日後要開放新增商品，還缺少什麼？
+
+<details>
+<summary>核對想法</summary>
+
+缺少身分驗證和擁有者檢查。沒有這兩項就開放 `POST`，任何知道網址的人都能寫入。這部分要接續第 5 階段的會員與權限。
+
+</details>
+
+## 確認你懂了
+
+搜尋「牛奶」找不到商品，為什麼回傳 200，而不是 404？
+
+<details>
+<summary>看答案</summary>
+
+請求本身沒有問題，伺服器也順利查完，結果剛好是零筆，所以是成功。404 表示沒有這個網址，或指定的那一筆資料不存在。
+
+</details>
+
+## 接著練習雲端功能
+
+想學圖片、檔案、計數和資料庫等雲端服務，進入 [Next.js × Vercel 雲端功能](10-Next.js-Vercel生態系與雲端服務整合/主題.md)，共七個範例。範例 1 到 3 只需要自己的電腦，範例 4 到 7 需要雲端帳號。
+
+## 卡住時對照
+
+先試著請 AI 修正，仍無法通過驗收再打開。
+
+<details>
+<summary>參考程式｜app/api/products/route.ts</summary>
 
 ```ts
 import { readProducts } from '../../products/data'
@@ -43,59 +111,6 @@ export async function GET(request: Request) {
 }
 ```
 
-函式先檢查參數，通過後才查資料。`readProducts` 會先排除庫存。前端可用 `fetch('/api/products?q=紅茶')` 取得回應，先看 `response.ok` 再讀 `response.json()`。
+</details>
 
-4. 在 Postman 選 `GET`，輸入實際開發網址加上表中路徑，按 `Send`。
-
-| 路徑 | 狀態碼與結果 |
-| --- | --- |
-| `/api/products` | 200，四筆 |
-| `/api/products?q=紅茶` | 200，一筆，售價 40 |
-| `/api/products?q=牛奶` | 200，空陣列 |
-| `/api/products?q=a&q=b` | 400，請檢查搜尋條件 |
-
-5. 在同一路徑改用 `POST`，應得到 405。要練習寫入，先在下面的留言範例觀察請求內容。正式商品寫入須接續第 5 階段的會員驗證與資料權限。
-
-| 後續設計 | 需要驗證的內容 |
-| --- | --- |
-| `POST /api/products` | 新增一筆，擁有者由登入身分決定 |
-| `PUT /api/products/3` | 取代整份可編輯欄位，缺欄要拒絕 |
-| `PATCH /api/products/3` | 僅修改指定欄位，禁止改擁有者 |
-| `DELETE /api/products/3` | 核對擁有者，成功後再查不到該筆 |
-
-> 這張表是寫入設計練習。上面的完整程式只開放讀取。不要為測試方便而開放公共寫入。
-
-> **常見問題**　收到 404 時檢查工作區使用 app 或 src/app，兩種入口只能選一種。
-
-**換你試試**　加入分類參數，選輕食並搜尋咖啡應回傳空陣列。
-
-## 延伸講義
-
-以下講義可獨立操作。先看各自的起始檔和套件設定。凡是以 `cd 課程教材/` 開頭的指令，都從儲存庫根目錄執行。
-
-### [10 - Next.js × Vercel 雲端原生功能](10-Next.js-Vercel生態系與雲端服務整合/主題.md)
-
-- [範例1-RouteHandlers與Serverless](10-Next.js-Vercel生態系與雲端服務整合/範例1-RouteHandlers與Serverless.md)
-- [範例2-ImageOptimization](10-Next.js-Vercel生態系與雲端服務整合/範例2-ImageOptimization.md)
-- [範例3-EdgeRuntime](10-Next.js-Vercel生態系與雲端服務整合/範例3-EdgeRuntime.md)
-- [範例4-VercelBlob](10-Next.js-Vercel生態系與雲端服務整合/範例4-VercelBlob.md)
-- [範例5-UpstashRedis計數與限流](10-Next.js-Vercel生態系與雲端服務整合/範例5-UpstashRedis計數與限流.md)
-- [範例6-SupabaseDatabase](10-Next.js-Vercel生態系與雲端服務整合/範例6-SupabaseDatabase.md)
-- [範例7-SupabaseStorage](10-Next.js-Vercel生態系與雲端服務整合/範例7-SupabaseStorage.md)
-
-## 課堂練習（三選一）
-
-提示詞請連同本章情境傳給工具，只在副本練習，保留已通過的功能。
-
-| 情境 | 功能與提示詞 | 完成標準 |
-| --- | --- | --- |
-| 客服要精準比對 | 請只改搜尋條件，改為品名完全相同才回傳。 | 茶找不到，紅茶一筆。 |
-| 前端要顯示失敗狀態 | 請接上商品搜尋，先清掉上次錯誤，失敗時顯示重試。 | 400 和空陣列有不同提示。 |
-| 店長想防止誤寫 | 請用 Postman 做一組讀取與未開放寫入的回歸檢查。 | GET 為 200，POST 為 405。 |
-
-## 自我檢核
-
-- [ ] 我能說明「讀取公開商品」的資料從哪裡來，結果要到哪裡看。
-- [ ] 我已測過正常與失敗情境，能說明如何復原練習副本。
-
-[下一條｜用 Express 建立獨立後端](../B-獨立後端/README.md)
+[返回選修總覽](../README.md) · [下一條｜選修 B](../B-獨立後端/README.md)

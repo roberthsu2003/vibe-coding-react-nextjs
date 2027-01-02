@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>瀏覽器每次都帶著通行證</title>
+<desc>登入後瀏覽器保存 Cookie，之後請求先經 Proxy 更新，再由頁面確認身分。</desc>
+<defs><marker id="h155ab0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#155ab0"/></marker><marker id="h713fa1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#713fa1"/></marker><marker id="h087055" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087055"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">瀏覽器每次都帶著通行證</text>
+<rect x="30" y="92" width="240" height="62" rx="14" fill="#155ab0" stroke="#155ab0" stroke-width="2"/>
+<text x="150" y="133" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">瀏覽器</text>
+<path d="M150 154V500" stroke="#b9c6d2" stroke-width="4"/>
+<rect x="480" y="92" width="240" height="62" rx="14" fill="#713fa1" stroke="#713fa1" stroke-width="2"/>
+<text x="600" y="133" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">Proxy 接待員</text>
+<path d="M600 154V500" stroke="#b9c6d2" stroke-width="4"/>
+<rect x="930" y="92" width="240" height="62" rx="14" fill="#153356" stroke="#153356" stroke-width="2"/>
+<text x="1050" y="133" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">管理頁</text>
+<path d="M1050 154V500" stroke="#b9c6d2" stroke-width="4"/>
+<text x="170" y="196" font-size="23" font-weight="700" fill="#155ab0">登入後保存 Cookie</text>
+<path d="M150 248H588" fill="none" stroke="#155ab0" stroke-width="4" marker-end="url(#h155ab0)"/>
+<text x="374" y="234" font-size="23" font-weight="700" fill="#155ab0" text-anchor="middle">1　請求管理頁＋Cookie</text>
+<rect x="440" y="270" width="320" height="84" rx="14" fill="#fff" stroke="#713fa1" stroke-width="2"/>
+<text x="600" y="306" font-size="26" font-weight="700" fill="#713fa1" text-anchor="middle">2　檢查通行證</text>
+<text x="600" y="338" font-size="22" fill="#102d48" text-anchor="middle">快到期就換新的</text>
+<path d="M600 394H1038" fill="none" stroke="#713fa1" stroke-width="4" marker-end="url(#h713fa1)"/>
+<text x="824" y="380" font-size="23" font-weight="700" fill="#713fa1" text-anchor="middle">3　帶著有效通行證</text>
+<rect x="880" y="410" width="290" height="50" rx="14" fill="#fff" stroke="#153356" stroke-width="2"/>
+<text x="1025" y="443" font-size="23" font-weight="700" fill="#102d48" text-anchor="middle">4　確認是甲</text>
+<path d="M1050 484H162" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<text x="500" y="470" font-size="23" font-weight="700" fill="#087055" text-anchor="middle">5　回傳甲的頁面，必要時更新 Cookie</text>
+<text x="44" y="526" font-size="22" fill="#42596e">沒有帶 Cookie，伺服器就不認得你。</text>
+</svg>

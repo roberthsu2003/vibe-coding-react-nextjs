@@ -1,217 +1,111 @@
-# 將靜態網頁部署至 GitHub Pages
+# 發布到 GitHub Pages
 
-> **注意：** 本篇教學適用於以 **Vite** 作為打包工具的 React 靜態專案。若你的專案並非透過 Vite 建立，請先考慮將專案遷移至 Vite 環境，再依照本篇進行部署。（另外，由於 GitHub Pages 僅支援純前端靜態內容，因此不適合部署需依賴 Express 或其他後端伺服器的 BFF 架構專案。）
+運動會要用雙班計時器。程式已經在 GitHub，就讓 GitHub 直接提供網站，推送後自動更新。
 
----
+**開始前要有**　GitHub 帳號，做過[Vercel 發布](../static-deploy-vercel/README.md)。專案必須是純前端，不能有後端。
 
-## 1. 練習專案：雙班競賽計時器
+**本章位置**　[雙班計時器](ai_studio_專案來源/dual-competition-timers)的副本 · [完成版](專案完成/dual-competition-timers完成)
 
-為了進行部署練習，我們提供了一個基於 Vite + React + TypeScript 所寫的「雙班競賽計時器」網頁小工具。
+## 你要懂的 20%
 
-### 🤖 原始生成 Prompt 參考
-```text
-請用 vite-react-typescript 做單一網頁：
-1. 兩個獨立計時器，給兩班比賽同時計時；
-2. 每組有開始、暫停、重設；
-3. 時間用 MM:SS（或 HH:MM:SS）、字大易讀；
-4. 兩組互不干擾；
-5. 不需後端。
-請給完整程式碼與簡短操作說明。
+這裡有兩個新觀念。
+
+**一、網站住在子資料夾。** 網址會多一層儲存庫名稱，`base` 要填相同的名稱，否則會找不到檔案，畫面一片空白。
+
+![沒有設定 base 會找不到檔案](../../../共用資源/images/f-pages-base.svg)
+
+**二、由 GitHub Actions 打包。** 它像一台借來的電腦，依照清單工作：下載程式 → 安裝 → 打包 → 發布。清單寫在 `.github/workflows/deploy.yml`。
+
+**看懂這幾行**
+
+```yaml
+on:
+  push:
+    branches: [main]
+permissions:
+  pages: write
 ```
 
-### 📁 專案檔案下載
+- `on` 說明何時執行：推送到 `main` 時。
+- `permissions` 是給這份工作的權限，只給需要的。
 
-- [📥 雙班競賽計時器專案 (ZIP 檔)](ai_studio_專案來源/dual-competition-timers.zip)
-- [💻 雙班競賽計時器原始碼](ai_studio_專案來源/dual-competition-timers/)
+## 動手準備
 
-### 📂 專案架構參考
+把計時器複製到課程資料夾外，改名為 `timer`，在副本執行：
 
-| 路徑 | 用途或類型 |
-| --- | --- |
-| `dual-competition-timers/.env.example` | 檔案 |
-| `dual-competition-timers/.gitignore` | 檔案 |
-| `dual-competition-timers/README.md` | 檔案 |
-| `dual-competition-timers/index.html` | 檔案 |
-| `dual-competition-timers/metadata.json` | 檔案 |
-| `dual-competition-timers/package.json` | 檔案 |
-| `dual-competition-timers/tsconfig.json` | 檔案 |
-| `dual-competition-timers/vite.config.ts` | 檔案 |
-| `dual-competition-timers/src/` | 資料夾 |
-| `dual-competition-timers/src/App.tsx` | 檔案 |
-| `dual-competition-timers/src/index.css` | 檔案 |
-| `dual-competition-timers/src/main.tsx` | 檔案 |
-| `dual-competition-timers/src/components/` | 資料夾 |
-| `dual-competition-timers/src/components/Timer.tsx` | 檔案 |
-
----
-
-## 2. 本機端開發與測試
-
-開始修改設定前，請先透過 AI 編輯器將專案 Clone 下來或在終端機中開啟目標資料夾，並確保專案在本地端能正常運行：
-
-```bash
-# 安裝所有依賴套件
+```sh
+git init -b main
 npm install
-
-# 啟動開發用伺服器進行測試
 npm run dev
 ```
 
-確認網頁能順利呈現且功能正常後，我們再進行後續打包設定。
+確認兩個計時器都能使用，再提交「保留原始計時器」。這次提交要包含 `package-lock.json`，自動安裝時會用到。
 
----
+## 交給 AI 的 80%
 
-## 3. 修改 Vite 配置 (GitHub Pages 必備設定)
-
-在部署到 GitHub Pages 之前，我們需要修正 Vite 的基礎路徑 (`base`)，確保網頁資源（JS/CSS）在 GitHub 的網址下能被正確讀取。
-
-### 修改 `vite.config.ts`
-
-請開啟專案根目錄下的 `vite.config.ts`，並加入 `base` 欄位：
-
-```typescript
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-
-export default defineConfig({
-  // ⚠️ 重要設定：
-  // 若你的 Repo 名稱為 "my-app"，請設為 "/my-app/"
-  // 若是個人首頁 (username.github.io)，請設為 "/"
-  base: '/<你的 GitHub 儲存庫名稱>/',
-
-  plugins: [react()],
-});
+```text
+這個 Vite 專案要發布到 GitHub Pages，儲存庫名稱是 timer：
+1. 在 vite.config.ts 設定 base 為 '/timer/'，移除沒有使用的金鑰 define，
+   保留其他設定。
+2. 新增 .github/workflows/deploy.yml：推送到 main 或手動執行時，
+   用 Node.js LTS 執行 npm ci 和 npm run build，
+   再用 GitHub 官方的 actions 發布 dist 到 Pages。
+   權限只給 contents: read、pages: write、id-token: write。
+不要推送，也不要把 dist 加入 Git。
 ```
 
-> **💡 為什麼要設定 `base`？**
-> GitHub Pages 的網址通常是 `https://<帳號>.github.io/<專案名>/`。如果不設定 `base`，網頁會去根目錄 `/` 找檔案，導致 404 錯誤。
+## 由你親手完成
 
----
+1. 執行 `npm run build` 和 `npm run preview`，用終端機顯示的 `/timer/` 網址確認正常，再提交「加入自動發布」。
+2. 在 GitHub 建立名為 `timer` 的公開儲存庫，不要加入任何檔案。
+3. 到儲存庫的 `Settings` → `Pages`，`Source` 選擇 `GitHub Actions`。
+4. 依 GitHub 顯示的指令連結遠端並推送。
 
-## 4. 設定 GitHub Actions 自動部署 (推薦做法)
+## 你來驗收
 
-### GitHub Actions 的簡介
+| 操作 | 應看到 |
+| --- | --- |
+| 查看儲存庫的 `Actions` 分頁 | 工作出現綠色勾號 |
+| 開啟 `https://你的帳號.github.io/timer/` | 看到計時器 |
+| 同時啟動兩個計時器，暫停其中一個 | 另一個繼續計時 |
+| 修改標題並推送 | 自動重新發布，標題改變 |
+| 查看 GitHub 上的檔案 | 沒有 `dist` 和 `node_modules` |
 
-GitHub Actions 是 GitHub 內建的 CI/CD（持續整合與持續部署）自動化工具。它允許開發者在特定事件（例如程式碼推送到 `main` 分支）發生時，自動觸發一連串的指令腳本。在我們的情境中，它可以讓 GitHub 的雲端伺服器自動幫我們執行安裝套件、打包 React 專案等繁瑣步驟，並將最終的靜態檔案直接部署到 GitHub Pages。
+**不對時這樣說**　「網站是空白的，網路面板顯示 .js 檔案 404。請比對 vite.config.ts 的 base 和儲存庫名稱，前後都要有斜線。」
 
-透過這套自動化流程，我們能達成「只要 Push 程式碼，GitHub 就自動幫我打包並上線」。這代表我們不需要在本機手動執行 `npm run build`，也不需要在 Git 儲存庫中保留任何打包後的檔案（如 `dist` 或 `docs`），讓專案保持乾淨。
+## 換你試試
 
-### 第一步：建立工作流程檔案
-
-在你的專案根目錄下，建立資料夾 `.github/workflows/`，並在裡面新增一個檔案 `deploy.yml`。
-
-請將以下內容完整複製到 `deploy.yml`：
-
-```yaml
-name: Deploy static content to Pages
-
-on:
-  push:
-    branches: ['main'] # 如果你的主要分支叫 main，請確保這裡一致
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: true
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build project
-        run: npm run build
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          # Vite 預設打包輸出的資料夾是 dist
-          path: './dist'
-
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-```
+如果要把 `product-react` 也放到 GitHub Pages，還有一個地方要改。請找出程式裡以 `/` 開頭的網址。
 
 <details>
-<summary><b>📖 點我展開：工作流程 (Workflow) 設定檔解說</b></summary>
+<summary>核對想法</summary>
 
-這份 `deploy.yml` 檔案主要分為幾個關鍵部分：
-
-1. **`on: push`**
-   - **觸發條件**：設定只有當程式碼推送到 `main` 分支時，才會自動觸發這段自動化流程。
-2. **`permissions`**
-   - **權限設定**：授權 GitHub Actions 讀取程式碼 (`contents: read`) 以及寫入/發佈到 GitHub Pages 的權限 (`pages: write`, `id-token: write`)。
-3. **`concurrency`**
-   - **併發控制**：當你在短時間內連續推送多次程式碼時，`cancel-in-progress: true` 會自動取消還在進行中的舊部署任務，只保留最新的一次。這樣能節省伺服器資源並避免新舊版本的衝突。
-4. **`jobs: build` (打包階段)**
-   - **Checkout**：將專案的程式碼拉取到 GitHub 的雲端伺服器（此處使用 Ubuntu）。
-   - **Setup Node**：在雲端伺服器上安裝 Node.js 執行環境（指定為 Node 20）。
-   - **Install & Build**：自動執行 `npm ci` 安裝依賴套件，接著執行 `npm run build` 打包專案。
-   - **Upload artifact**：將 Vite 打包完成的 `dist` 資料夾儲存為「產物 (Artifact)」，以備下一個階段使用。
-5. **`jobs: deploy` (部署階段)**
-   - **Deploy to GitHub Pages**：接收上一個階段打包好的產物，並將靜態檔案正式發佈到 GitHub Pages 上。
-
-簡單來說，這份設定檔就是告訴 GitHub 伺服器：「**當我把程式碼推上來時，請幫我準備一台乾淨的電腦，安裝 Node.js，執行專案的打包指令，最後把產生的 `dist` 資料夾上傳並建立為 GitHub Pages！**」
+`fetch('/products.json')` 會到網域最上層尋找。要改成 `fetch(import.meta.env.BASE_URL + 'products.json')`，才會加上子資料夾。
 
 </details>
 
-### 第二步：推送程式碼
+## 確認你懂了
 
-將修改好的 `vite.config.ts` 與 `.github/workflows/deploy.yml` 提交並推送至 GitHub：
+為什麼不把打包好的 `dist` 直接提交到 GitHub？
 
-```bash
-git add .
-git commit -m "Add GitHub Actions deployment"
-git push origin main
+<details>
+<summary>看答案</summary>
+
+容易忘記重新打包，網站就和程式不同步。讓自動化每次從原始程式打包，結果一定是最新的。
+
+</details>
+
+## 卡住時對照
+
+先試著請 AI 修正，仍無法通過驗收再打開。
+
+<details>
+<summary>參考程式｜.github/workflows/deploy.yml</summary>
+
+```yaml
+版本號碼會更新，建立時可以對照[Vite 的部署文件](https://vite.dev/guide/static-deploy)與 [GitHub 的說明](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。
 ```
 
-### 第三步：更改 GitHub Pages 設定
+</details>
 
-這是最後一步，也是最關鍵的一步：
-
-1. 到 GitHub 專案頁面，點選上方的 **Settings**。
-2. 點擊左側邊欄的 **Pages**。
-3. 在 **Build and deployment** > **Source** 下拉選單中，將 `Deploy from a branch` 改為 **GitHub Actions**。
-
----
-
-## 5. 確認部署結果
-
-1. 點擊 GitHub 頁面上方的 **Actions** 分頁，你會看到一個正在執行的任務。
-2. 等待綠色勾勾出現後，回到 **Settings > Pages**，上方就會出現你的網頁網址。
-3. 點開網址，恭喜你的 React 專案已成功透過 Actions 自動化部署！
-
----
-
-## 常見問題 (FAQ)
-
-**Q: 為什麼我的網頁是一片空白？**
-A: 請檢查 `vite.config.ts` 中的 `base` 是否正確包含了儲存庫名稱，且前後都有斜線（例如 `/my-repo/`）。
-
-**Q: 我需要把 dist 資料夾上傳到 GitHub 嗎？**
-A: 不需要。GitHub Actions 會在雲端幫你打包，因此你的 `.gitignore` 應該保留 `dist`，讓儲存庫保持乾淨。
-
-[返回F-測試與維護](../README.md)
+[返回選修 F](../README.md)

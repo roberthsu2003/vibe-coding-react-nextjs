@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>用假的回應測每一種情況</title>
+<desc>測試用假的 fetch 取代真實服務，分別回傳成功、空清單與失敗。</desc>
+<defs><marker id="h42596e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#42596e"/></marker><marker id="h087055" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087055"/></marker><marker id="h8a5200" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a5200"/></marker><marker id="hb32d32" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b32d32"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">用假的回應測每一種情況</text>
+<rect x="44" y="180" width="250" height="110" rx="14" fill="#153356" stroke="#153356" stroke-width="2"/>
+<text x="169" y="229" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">App 元件</text>
+<text x="169" y="261" font-size="22" fill="#fff" text-anchor="middle">呼叫 fetch</text>
+<path d="M294 235H394" fill="none" stroke="#42596e" stroke-width="4" marker-end="url(#h42596e)"/>
+<rect x="406" y="160" width="280" height="150" rx="14" fill="#f2ebf8" stroke="#713fa1" stroke-width="4" stroke-dasharray="10 8"/>
+<text x="546" y="222" font-size="28" font-weight="700" fill="#713fa1" text-anchor="middle">假的 fetch</text>
+<text x="546" y="264" font-size="23" fill="#102d48" text-anchor="middle">不連網路</text>
+<path d="M686 235H730V137H768" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<rect x="780" y="92" width="376" height="90" rx="14" fill="#fff" stroke="#087055" stroke-width="2"/>
+<text x="800" y="146" font-size="24" fill="#102d48">四筆商品</text>
+<text x="1138" y="146" font-size="24" font-weight="700" fill="#087055" text-anchor="end">顯示卡片</text>
+<path d="M686 235H730V251H768" fill="none" stroke="#8a5200" stroke-width="4" marker-end="url(#h8a5200)"/>
+<rect x="780" y="206" width="376" height="90" rx="14" fill="#fff" stroke="#8a5200" stroke-width="2"/>
+<text x="800" y="260" font-size="24" fill="#102d48">空清單</text>
+<text x="1138" y="260" font-size="24" font-weight="700" fill="#8a5200" text-anchor="end">找不到商品</text>
+<path d="M686 235H730V365H768" fill="none" stroke="#b32d32" stroke-width="4" marker-end="url(#hb32d32)"/>
+<rect x="780" y="320" width="376" height="90" rx="14" fill="#fff" stroke="#b32d32" stroke-width="2"/>
+<text x="800" y="374" font-size="24" fill="#102d48">狀態 500</text>
+<text x="1138" y="374" font-size="24" font-weight="700" fill="#b32d32" text-anchor="end">載入失敗</text>
+</svg>

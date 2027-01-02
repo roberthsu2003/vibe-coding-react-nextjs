@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>內容、內距、邊框和外距</title>
+<desc>四層盒子由內而外為內容、padding、border、margin。</desc>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">內容、內距、邊框和外距</text>
+<rect x="44" y="96" width="660" height="370" rx="4" fill="#fff5e0" stroke="#8a5200" stroke-width="2" stroke-dasharray="10 8"/>
+<text x="374" y="132" font-size="25" font-weight="700" fill="#8a5200" text-anchor="middle">外距 margin</text>
+<rect x="124" y="154" width="500" height="254" rx="4" fill="#e6f4ef" stroke="#102d48" stroke-width="8"/>
+<text x="374" y="194" font-size="25" font-weight="700" fill="#087055" text-anchor="middle">內距 padding</text>
+<rect x="214" y="216" width="320" height="130" rx="4" fill="#fff" stroke="#155ab0" stroke-width="2"/>
+<text x="374" y="272" font-size="28" font-weight="700" fill="#102d48" text-anchor="middle">美式咖啡</text>
+<text x="374" y="312" font-size="23" fill="#155ab0" text-anchor="middle">內容</text>
+<text x="374" y="444" font-size="23" font-weight="700" fill="#102d48" text-anchor="middle">粗線：邊框 border</text>
+<text x="752" y="166" font-size="27" font-weight="700" fill="#102d48">文字太貼邊框？</text>
+<text x="752" y="206" font-size="26" font-weight="700" fill="#087055">調整 padding</text>
+<text x="752" y="290" font-size="27" font-weight="700" fill="#102d48">兩張卡片太近？</text>
+<text x="752" y="330" font-size="26" font-weight="700" fill="#8a5200">調整 margin 或 gap</text>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>一分鐘最多 10 次</title>
+<desc>同一位訪客第 1 到 10 次放行，第 11 次擋下，60 秒後重新計算。</desc>
+<defs><marker id="h42596e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#42596e"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">一分鐘最多 10 次</text>
+<text x="44" y="118" font-size="25" font-weight="700" fill="#102d48">同一位訪客的次數</text>
+<rect x="44" y="140" width="66" height="66" rx="14" fill="#e6f4ef" stroke="#087055" stroke-width="2"/>
+<text x="77" y="183" font-size="26" font-weight="700" fill="#087055" text-anchor="middle">1</text>
+<rect x="122" y="140" width="66" height="66" rx="14" fill="#e6f4ef" stroke="#087055" stroke-width="2"/>
+<text x="155" y="183" font-size="26" font-weight="700" fill="#087055" text-anchor="middle">2</text>
+<rect x="200" y="140" width="66" height="66" rx="14" fill="#e6f4ef" stroke="#087055" stroke-width="2"/>
+<text x="233" y="183" font-size="26" font-weight="700" fill="#087055" text-anchor="middle">3</text>
+<rect x="278" y="140" width="66" height="66" rx="14" fill="#e6f4ef" stroke="#087055" stroke-width="2"/>
+<text x="311" y="183" font-size="26" font-weight="700" fill="#087055" text-anchor="middle">4</text>
+<rect x="356" y="140" width="66" height="66" rx="14" fill="#e6f4ef" stroke="#087055" stroke-width="2"/>
+<text x="389" y="183" font-size="26" font-weight="700" fill="#087055" text-anchor="middle">5</text>
+<rect x="434" y="140" width="66" height="66" rx="14" fill="#e6f4ef" stroke="#087055" stroke-width="2"/>
+<text x="467" y="183" font-size="26" font-weight="700" fill="#087055" text-anchor="middle">6</text>
+<rect x="512" y="140" width="66" height="66" rx="14" fill="#e6f4ef" stroke="#087055" stroke-width="2"/>
+<text x="545" y="183" font-size="26" font-weight="700" fill="#087055" text-anchor="middle">7</text>
+<rect x="590" y="140" width="66" height="66" rx="14" fill="#e6f4ef" stroke="#087055" stroke-width="2"/>
+<text x="623" y="183" font-size="26" font-weight="700" fill="#087055" text-anchor="middle">8</text>
+<rect x="668" y="140" width="66" height="66" rx="14" fill="#e6f4ef" stroke="#087055" stroke-width="2"/>
+<text x="701" y="183" font-size="26" font-weight="700" fill="#087055" text-anchor="middle">9</text>
+<rect x="746" y="140" width="66" height="66" rx="14" fill="#e6f4ef" stroke="#087055" stroke-width="2"/>
+<text x="779" y="183" font-size="26" font-weight="700" fill="#087055" text-anchor="middle">10</text>
+<rect x="824" y="140" width="66" height="66" rx="14" fill="#b32d32" stroke="#b32d32" stroke-width="2"/>
+<text x="857" y="183" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">11</text>
+<text x="44" y="252" font-size="25" font-weight="700" fill="#087055">1 至 10 次：放行</text>
+<text x="912" y="182" font-size="25" font-weight="700" fill="#b32d32">第 11 次：請稍候</text>
+<path d="M44 300H1120" stroke="#42596e" stroke-width="4"/>
+<path d="M1100 300H1150" fill="none" stroke="#42596e" stroke-width="4" marker-end="url(#h42596e)"/>
+<text x="44" y="344" font-size="24" fill="#102d48">第 1 次：開始計時 60 秒</text>
+<text x="1150" y="344" font-size="24" fill="#102d48" text-anchor="end">時間到，計數消失，重新開始</text>
+</svg>

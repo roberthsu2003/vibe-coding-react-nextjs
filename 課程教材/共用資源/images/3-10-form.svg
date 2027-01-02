@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 490" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>表單送出後，先檢查再更新</title>
+<desc>表單資料通過檢查才更新清單，不通過則顯示錯誤並保留輸入。</desc>
+<defs><marker id="h42596e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#42596e"/></marker><marker id="h087055" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087055"/></marker><marker id="hb32d32" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b32d32"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">表單送出後，先檢查再更新</text>
+<rect x="44" y="110" width="250" height="120" rx="14" fill="#155ab0" stroke="#155ab0" stroke-width="2"/>
+<text x="169" y="164" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">填寫並送出</text>
+<text x="169" y="196" font-size="22" fill="#fff" text-anchor="middle">紅茶、40 元</text>
+<path d="M294 170H356" fill="none" stroke="#42596e" stroke-width="4" marker-end="url(#h42596e)"/>
+<rect x="368" y="110" width="250" height="120" rx="14" fill="#713fa1" stroke="#713fa1" stroke-width="2"/>
+<text x="493" y="164" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">收集欄位</text>
+<text x="493" y="196" font-size="22" fill="#fff" text-anchor="middle">FormData</text>
+<path d="M618 170H680" fill="none" stroke="#42596e" stroke-width="4" marker-end="url(#h42596e)"/>
+<rect x="692" y="110" width="210" height="120" rx="14" fill="#153356" stroke="#153356" stroke-width="2"/>
+<text x="797" y="164" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">檢查</text>
+<text x="797" y="196" font-size="22" fill="#fff" text-anchor="middle">合格嗎？</text>
+<path d="M902 170H952" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<rect x="964" y="110" width="192" height="120" rx="14" fill="#087055" stroke="#087055" stroke-width="2"/>
+<text x="1060" y="180" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">更新清單</text>
+<text x="926" y="100" font-size="22" font-weight="700" fill="#087055" text-anchor="middle">合格</text>
+<path d="M797 230V300" fill="none" stroke="#b32d32" stroke-width="4" marker-end="url(#hb32d32)"/>
+<text x="812" y="274" font-size="22" font-weight="700" fill="#b32d32">不合格</text>
+<rect x="660" y="312" width="274" height="100" rx="14" fill="#b32d32" stroke="#b32d32" stroke-width="2"/>
+<text x="797" y="356" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">顯示錯誤</text>
+<text x="797" y="388" font-size="22" fill="#fff" text-anchor="middle">清單不變</text>
+<path d="M660 362H169V242" fill="none" stroke="#b32d32" stroke-width="4" stroke-dasharray="10 8" marker-end="url(#hb32d32)"/>
+<text x="190" y="348" font-size="23" font-weight="700" fill="#b32d32">保留輸入，修正後再送出</text>
+<path d="M1060 230V300" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<text x="1060" y="340" font-size="23" font-weight="700" fill="#102d48" text-anchor="middle">新增：加一筆</text>
+<text x="1060" y="378" font-size="23" font-weight="700" fill="#102d48" text-anchor="middle">修改：換掉同 id</text>
+<text x="44" y="456" font-size="24" fill="#42596e">先去掉空白，再判斷品名是否真的有內容。</text>
+</svg>

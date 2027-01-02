@@ -1,105 +1,112 @@
-# 範例 2：`useMemo` 與 `useCallback`
+# 範例 2｜有證據才做效能調整
 
-## 目標
+AI 很喜歡替每個函式加上 `useCallback`。本章讓你看懂它的作用，並學會拒絕不需要的最佳化。
 
-理解 **`useMemo`**（快取「計算結果」）與 **`useCallback`**（快取「函式參考」）的用途，以及**依賴陣列**的意義；避免過早使用，先以「昂貴計算」與「子元件 `memo`」為主場景。
+**開始前要有**　完成範例 7。
 
----
+**本章位置**　`src/components/MemoDemo.tsx`
 
-## 前置條件
+## 你要懂的 20%
 
-- 已完成 [範例 1：useRef 與 DOM](範例1-useRef與DOM.md)
+![資料沒變的元件可以略過重新繪製](../../../共用資源/images/e-memo.svg)
 
----
+元件每次執行，都會產生**新的清單和新的函式**，即使內容一模一樣。`memo` 會因此以為 Props 變了。
 
-## 步驟 1：為什麼會重算？
+| 工具 | 記住什麼 |
+| --- | --- |
+| `useMemo` | 計算的**結果** |
+| `useCallback` | **函式**本身 |
+| `memo` | 元件的**畫面** |
 
-元件每次 render 時，函式內的變數與**內部函式**都會**重新建立**。若你把「內部函式」傳給子元件，子元件可能認為 props 變了而重繪。
+三個要互相配合才有效果。單獨加上 `useCallback`，接收的元件沒有用 `memo`，就等於沒有作用。
+
+**看懂這幾行**
 
 ```tsx
-function Parent() {
-  const [n, setN] = useState(0)
+const names = useMemo(
+  () => items.filter(n => n.includes(query)), [query])
+```
 
-  const handleClick = () => setN((x) => x + 1)  // 每次 render 都是新的函式參考
+- 後面的 `[query]` 是依賴清單：只有 `query` 改變才重新計算。
+- 漏寫依賴會得到舊的結果，這比變慢更嚴重。
 
-  return <Child onClick={handleClick} />
+## 交給 AI 的 80%
+
+```text
+新增 src/components/MemoDemo.tsx 並顯示在 App：
+「來客」按鈕讓數字加一，另有一個篩選輸入欄。
+Menu 用 memo 包住，接收篩選後的品名清單和 pick 函式，
+執行時用 console.log 印出「繪製 Menu」，點選品名後顯示選擇結果。
+清單用 useMemo，pick 用 useCallback，依賴要正確。
+用註解說明每一個最佳化在避免什麼，不要加入多餘的最佳化。
+```
+
+## 你來驗收
+
+| 操作 | 應看到 |
+| --- | --- |
+| 清空 Console，按三次「來客」 | 沒有「繪製 Menu」 |
+| 在篩選輸入「茶」 | 繪製一次，只剩紅茶 |
+| 點選紅茶 | 顯示選擇結果，沒有繪製 Menu |
+| 拿掉 `useCallback`，再按「來客」 | 每次都繪製 |
+
+復原後提交「加入效能觀察」。
+
+**不對時這樣說**　「改變篩選後清單沒有更新。請檢查 useMemo 的依賴清單有沒有包含 query。」
+
+## 換你試試
+
+請 AI 檢查第 3 階段作品需不需要 `useMemo`。合理的答案應該是「四件商品不需要」。如果它建議加入，請它提出量測的數據。
+
+## 確認你懂了
+
+四件商品的清單，加上 `useMemo` 會更快嗎？
+
+<details>
+<summary>看答案</summary>
+
+感覺不出差異，反而多了要維護的依賴清單。先用 React DevTools 的 Profiler 或實際操作找到明顯變慢的地方，再加入。
+
+</details>
+
+## 卡住時對照
+
+先試著請 AI 修正，仍無法通過驗收再打開。
+
+<details>
+<summary>參考程式｜src/components/MemoDemo.tsx</summary>
+
+```tsx
+import { memo, useCallback, useMemo, useState } from 'react'
+
+const Menu = memo(function Menu({ names, pick }: {
+  names: string[]
+  pick: (name: string) => void
+}) {
+  console.log('繪製 Menu')
+  return <ul>{names.map(n =>
+    <li key={n}><button onClick={() => pick(n)}>{n}</button></li>)}</ul>
+})
+
+const items = ['美式咖啡', '拿鐵', '紅茶', '三明治']
+
+export function MemoDemo() {
+  const [count, setCount] = useState(0)
+  const [query, setQuery] = useState('')
+  const [picked, setPicked] = useState('')
+  const names = useMemo(() => items.filter(n => n.includes(query)), [query])
+  const pick = useCallback((name: string) => setPicked(name), [])
+
+  return <section>
+    <button onClick={() => setCount(count + 1)}>來客 {count}</button>
+    <input aria-label="篩選" value={query}
+      onChange={e => setQuery(e.target.value)} />
+    <Menu names={names} pick={pick} />
+    <p>選擇：{picked || '尚未選擇'}</p>
+  </section>
 }
 ```
 
----
+</details>
 
-## 步驟 2：`useCallback` 快取函式
-
-```tsx
-import { useCallback, useState } from 'react'
-
-function Parent() {
-  const [n, setN] = useState(0)
-
-  const handleClick = useCallback(() => {
-    setN((x) => x + 1)
-  }, []) // 依賴為空：此函式參考在每次 render 保持相同（若依賴無變）
-
-  return <Child onClick={handleClick} />
-}
-```
-
-- 第二個參數是**依賴陣列**：若陣列中的值與上次 render 相同，則回傳**同一個**函式參考。
-- 若 `handleClick` 需要讀取 `userId`，應把 `userId` 放入依賴：`[userId]`。
-
----
-
-## 步驟 3：`useMemo` 快取計算結果
-
-當某個值由**昂貴計算**或**大型資料轉換**得到，且只在依賴變化時才需重算：
-
-```tsx
-import { useMemo, useState } from 'react'
-
-function Report({ items }: { items: number[] }) {
-  const [filter, setFilter] = useState(0)
-
-  const sum = useMemo(() => {
-    return items.filter((x) => x >= filter).reduce((a, b) => a + b, 0)
-  }, [items, filter])
-
-  return <output>總和：{sum}</output>
-}
-```
-
-> 若只是 `a + b` 等極輕量運算，**不需要** `useMemo`；過度使用會讓程式難讀。
-
----
-
-## 步驟 4：與 `React.memo` 搭配
-
-子元件用 `memo` 包裝後，只有 **props 淺比較** 變了才重繪。此時父元件傳入的**函式**若每次 render 都是新參考，會讓 `memo` 失效——`useCallback` 常與此搭配。
-
----
-
-## 重點整理
-
-| Hook | 用途 |
-|------|------|
-| `useMemo(() => value, [deps])` | 快取計算結果 |
-| `useCallback(fn, [deps])` | 快取函式參考 |
-| 依賴陣列 | 與 `useEffect` 類似，**列出會影響結果的值** |
-
----
-
-## 小練習
-
-1. 寫一個父元件有 `count` 與 `name`，子元件只顯示 `name`；用 `memo` + `useCallback` 讓改變 `count` 時子元件**不重繪**（提示：傳給子元件的 callback 不要每次新建）。
-2. 故意在 `useMemo` 依賴陣列漏掉某個變數，觀察結果是否過時。
-
----
-
-## 完成
-
-繼續 [範例 3：Context 與狀態共享](範例3-Context與狀態共享.md)。
-
----
-
-[上一範例：範例 1 - useRef 與 DOM](範例1-useRef與DOM.md) | [下一範例：範例 3 - Context 與狀態共享](範例3-Context與狀態共享.md)
-
-[返回E-前端進階](../README.md)
+[上一篇｜範例 7](範例7-memo與列表效能.md) · [返回單元](主題.md) · [返回選修 E](../README.md)

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>最容易錯的是剛好那一格</title>
+<desc>補貨規則是低於五件，庫存四要補貨，五和六不用。</desc>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">最容易錯的是剛好那一格</text>
+<text x="44" y="118" font-size="26" font-weight="700" fill="#102d48">規則：庫存低於 5 才補貨</text>
+<rect x="44" y="146" width="208" height="130" rx="14" fill="#fbeaea" stroke="#b9c6d2" stroke-width="2"/>
+<text x="148" y="206" font-size="42" font-weight="700" fill="#b32d32" text-anchor="middle">3</text>
+<text x="148" y="252" font-size="24" fill="#102d48" text-anchor="middle">要補貨</text>
+<rect x="268" y="146" width="208" height="130" rx="14" fill="#fbeaea" stroke="#b32d32" stroke-width="6"/>
+<text x="372" y="206" font-size="42" font-weight="700" fill="#b32d32" text-anchor="middle">4</text>
+<text x="372" y="252" font-size="24" fill="#102d48" text-anchor="middle">要補貨</text>
+<rect x="492" y="146" width="208" height="130" rx="14" fill="#e6f4ef" stroke="#087055" stroke-width="6"/>
+<text x="596" y="206" font-size="42" font-weight="700" fill="#087055" text-anchor="middle">5</text>
+<text x="596" y="252" font-size="24" fill="#102d48" text-anchor="middle">不用補</text>
+<rect x="716" y="146" width="208" height="130" rx="14" fill="#e6f4ef" stroke="#087055" stroke-width="6"/>
+<text x="820" y="206" font-size="42" font-weight="700" fill="#087055" text-anchor="middle">6</text>
+<text x="820" y="252" font-size="24" fill="#102d48" text-anchor="middle">不用補</text>
+<rect x="940" y="146" width="208" height="130" rx="14" fill="#e6f4ef" stroke="#b9c6d2" stroke-width="2"/>
+<text x="1044" y="206" font-size="42" font-weight="700" fill="#087055" text-anchor="middle">7</text>
+<text x="1044" y="252" font-size="24" fill="#102d48" text-anchor="middle">不用補</text>
+<text x="44" y="336" font-size="26" font-weight="700" fill="#155ab0">粗框是一定要測的三格：4、5、6。</text>
+</svg>

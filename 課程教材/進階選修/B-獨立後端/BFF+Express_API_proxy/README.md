@@ -1,166 +1,102 @@
-# 將 Google AI Studio 單純 React 專案轉為 BFF 模式 (Express API Proxy)
+# 整合挑戰｜把 AI Studio 專案改成 BFF
 
-## 什麼是 BFF 模式？為什麼需要它？
+同事用 Google AI Studio 做了一個「一句話問答」，打算直接上線。這個專案會把金鑰打包進網頁，請你在上線前修好它。
 
-BFF (Backend For Frontend) 是一種架構模式，為特定的前端應用程式提供專屬的後端服務。
+**開始前要有**　完成 [BFF 與 Express 代理](../04-BFF與Express代理/主題.md)五個範例。
 
-當你從 Google AI Studio 下載或匯入純前端 React 專案時，通常會遇到以下幾個關鍵問題：
+**本章位置**　[原始專案](ai_studio_專案來源/gemini-一句話問答)的副本 · [對照版本](轉換為BFF架構的專案/轉換為BBF的專案)
 
-1. **安全性風險 (最嚴重的一點)：** 單純的前端專案通常會將 API Key 直接寫在前端程式碼或 `.env` 並打包到前端客戶端中。這代表一旦專案上線（或分享給他人），任何使用者都可以透過瀏覽器開發者工具 (DevTools) 輕易找到並竊取你的 Google Gemini API Key。
-2. **CORS (跨來源資源共用) 問題：** 直接從前端呼叫某些第三方 API 時，如果對方的伺服器沒有開放跨域請求，瀏覽器就會將其擋下。
-3. **前端邏輯過於肥大：** 複雜的 Prompt 組合邏輯、System Instructions 或與其他服務的串接，如果都放在前端，會讓前端程式碼難以維護，且容易暴露商業邏輯。
+## 你要懂的 20%
 
-**解決方案：** 建立一個簡單的 Express 後端伺服器作為 **API Proxy (代理伺服器)**。
-- **前端 (React)：** 只負責畫面顯示、取得使用者輸入資料，並將資料發送給我們自己的後端。
-- **後端 (Express)：** 隱藏並安全地保管你的 API Key，接收前端請求，整理後再發送給 Google Gemini API，最後將取得的結果回傳給前端。
+AI 工具做出的作品常常「能動」，卻還不能公開。接手這類專案時，先看三個地方：
 
----
+1. **誰在呼叫外部服務？** `src` 裡出現 `@google/genai`，代表瀏覽器直接呼叫。
+2. **金鑰怎麼進來？** `vite.config.ts` 的 `define` 會把值直接寫進網頁檔。
+3. **錯誤給誰看？** 畫面不應該出現服務商的原始錯誤。
 
-## 實作步驟：從純 React 轉換為 BFF 架構
+![金鑰應該只留在後端](../../../共用資源/images/b-bff.svg)
 
-假設你已經有一個從 Google AI Studio 下載的標準 React (以 Vite 為例) 專案。
+## 先證明問題存在
 
-### 在Google AI Studio建立一個新的React專案
+把原始專案複製到課程資料夾外，改名為 `bff-challenge`。**只用假值，不要放真正的金鑰。**
 
-**app name:** Gemini 一句話問答
-
-**prompt:**
-
-```markdown
-請用 React + TypeScript + Vite 建立專案，並導入 BFF (Backend For Frontend) 模式與 Express API proxy 方式，符合下列架構：
-
-### 🛠 技術棧
-- **前端：** Vite + React + TypeScript（與常見 `react_typescript_vite` 專案慣例相容即可）
-- **後端：** Node.js + Express（作為 API Proxy 代理伺服器）
-
-### 📝 功能需求（請依此實作，勿省略）
-- **單頁應用 (SPA)**：頁面標題需為「Gemini 一句話問答」（或清楚同義標題）。
-- **輸入元件**：包含一個多行輸入框（Textarea），並透過 `placeholder` 提示使用者輸入要向 Gemini 提問的文字。
-- **送出機制**：
-  - 一個「送出」按鈕。
-  - 點擊後由前端呼叫我們自己的 Express 後端 API（BFF 代理）。
-  - 等待 API 回應期間，需顯示「載入中」狀態或將按鈕設為停用（Disabled）。
-- **結果呈現**：
-  - **成功時**：在輸入區下方顯示 Gemini 回覆的純文字。
-  - **失敗時**：顯示簡短的錯誤提示訊息。
-- 🔒 **安全性限制**：應用程式畫面及瀏覽器 Network 請求紀錄中，**皆不得暴露 `GEMINI_API_KEY`**。API Key 只能在後端伺服器安全被讀取與呼叫。
-
-### 📦 輸出要求
-1. 請分檔提供關鍵的實作程式碼（需包含前端與 Express 後端程式碼）。
-2. 請簡述在本機環境中，如何分別啟動「前端專案」與「測試用 Express 後端 API 伺服器」。
-```
-### 提供的實際專案
-- [**產生出的範例專案資料夾zip檔**](ai_studio_專案來源/gemini-一句話問答.zip)
-
-- [**產生出的專案程式碼**](ai_studio_專案來源/gemini-一句話問答/)
-
-**架構如下**
-
-| 路徑 | 用途或類型 |
-| --- | --- |
-| `gemini-一句話問答/.env.example` | 檔案 |
-| `gemini-一句話問答/.gitignore` | 檔案 |
-| `gemini-一句話問答/README.md` | 檔案 |
-| `gemini-一句話問答/index.html` | 檔案 |
-| `gemini-一句話問答/metadata.json` | 檔案 |
-| `gemini-一句話問答/package.json` | 檔案 |
-| `gemini-一句話問答/tsconfig.json` | 檔案 |
-| `gemini-一句話問答/vite.config.ts` | 檔案 |
-| `gemini-一句話問答/src/` | 資料夾 |
-| `gemini-一句話問答/src/App.tsx` | 檔案 |
-| `gemini-一句話問答/src/index.css` | 檔案 |
-| `gemini-一句話問答/src/main.tsx` | 檔案 |
-
-### 在 AI 編輯器開啟此專案並轉換為 BFF 架構
-
-**使用AI編輯器的Prompt,將google ai studio產生的react專案轉換為BFF架構**
-
-**prompt**
-
-```markdown
-請幫我將目前的 React 專案改寫並升級為 BFF (Backend For Frontend) 架構，主要目的是隱藏並保護 API Key，避免將其暴露在前端程式碼中。
-具體需求如下：
-
-### 1. 新增後端 (Express)
-- 在專案根目錄下建立 `server.ts` 作為後端 API Proxy 伺服器。
-- 建立一個 Endpoint (例如 `/api/chat`)，接收前端發送的請求後，在後端使用 `@google/genai` 發送請求給 Google Gemini API。
-- 將取得的結果處理後，回傳給前端。
-
-### 2. 前端邏輯修改 (React + Vite)
-- 移除原本前端介面中直接呼叫 Gemini API 的邏輯程式碼。
-- 修改原本傳送訊息的流程，改為使用 `fetch` 將使用者的輸入發送到我們建立的後端 API (`/api/chat`) 取得回覆。
-- 修改 `vite.config.ts` 中的 `proxy` 設定，將開發環境對 `/api` 的請求代理解析到後端 Express 伺服器，解決 CORS 跨域問題。
-
-### 3. 安全性設定與環境變數管理
-- 確認 `.env` 檔案中只保留未加 `VITE_` 前綴的 `GEMINI_API_KEY`，使其只在後端伺服器被讀取。
-- 確保前端 Vite 打包後的檔案中，不會外洩任何 API Key 與敏感資訊。
-
-### 4. 專案套件與啟動環境配置
-- 更新 `package.json`，加入必要的依賴套件與 TypeScript 型別檔（例如 `express`, `cors`, `@types/express`, `ts-node` 等）。
-- 調整 `package.json` 中的 `scripts` 區塊配置（可引入 `npm-run-all` 或 `concurrently`），使我們在執行 `npm run dev` 啟動指令時，能**同時啟動**「Vite 前端開發伺服器」與「Express 後端伺服器」。
-```
-### 提供的實際專案
-- [**產生出的BFF專案資料夾zip檔**](轉換為BFF架構的專案/轉換為BBF的專案.zip)
-
-- [**產生出的BFF專案程式碼**](轉換為BFF架構的專案/轉換為BBF的專案/)
-
-**架構如下:**
-
-| 路徑 | 用途或類型 |
-| --- | --- |
-| `轉換為BBF的專案/.env.example` | 檔案 |
-| `轉換為BBF的專案/.gitignore` | 檔案 |
-| `轉換為BBF的專案/README.md` | 檔案 |
-| `轉換為BBF的專案/index.html` | 檔案 |
-| `轉換為BBF的專案/metadata.json` | 檔案 |
-| `轉換為BBF的專案/package-lock.json` | 檔案 |
-| `轉換為BBF的專案/package.json` | 檔案 |
-| `轉換為BBF的專案/server.ts` | 檔案 |
-| `轉換為BBF的專案/tsconfig.json` | 檔案 |
-| `轉換為BBF的專案/vite.config.ts` | 檔案 |
-| `轉換為BBF的專案/src/` | 資料夾 |
-| `轉換為BBF的專案/src/App.tsx` | 檔案 |
-| `轉換為BBF的專案/src/index.css` | 檔案 |
-| `轉換為BBF的專案/src/main.tsx` | 檔案 |
----
-
-### 🚀 本機端測試與驗證
-
-在使用或啟動開發伺服器前，**請務必注意**：
-你必須先將專案根目錄的 `.env.example` 複製一份並重新命名為 `.env`，接著在全新的 `.env` 檔案中，填寫你專屬的 Google Gemini API Key。
-
-#### 1. 開發階段驗證
-在開發階段時，請使用以下指令安裝必要套件，並啟動開發環境進行測試：
-```bash
+```sh
+cd bff-challenge
+git init
 npm install
-npm run dev
 ```
 
-#### 2. 部署階段驗證
-為了確保上線後不會出現非預期錯誤，請在本地端模擬即將上線的正式營運環境，執行編譯與啟動流程：
-```bash
-npm run build
-npm run start
+確認 `.gitignore` 有排除 `.env`，建立 `.env`，內容寫 `GEMINI_API_KEY=DEMO_ONLY_7391`，再執行 `npm run build`。
+
+在 `dist/assets` 搜尋 `DEMO_ONLY_7391`。**找得到，就證明金鑰會外洩。** 先提交一次，保留改造前的版本。
+
+## 交給 AI 的 80%
+
+### 第一輪｜先請 AI 找問題
+
+```text
+這是 AI Studio 匯出的 React 專案，我要改成 Express BFF。
+請閱讀 src/App.tsx、vite.config.ts、package.json，不要讀取 .env：
+列出金鑰從哪裡進入網頁，以及要新增、修改、移除哪些內容。
+先給計畫，不要改檔。
 ```
 
----
+先和自己的答案比較，確認計畫有移除 `define`，再進行第二輪。
 
-### ☁️ 部署至 Render 或其他雲端平台
+### 第二輪｜改造
 
-當本地端測試一切運作正常後，你可以將專案推送到 GitHub，接著串連至 Render、Heroku 或其他雲端平台進行自動化部署。
+```text
+依照計畫修改：
+1. 新增 server/server.ts：GET /api/status 和 POST /api/chat。
+   問題去除空白後 1 到 500 字。金鑰讀取 GEMINI_API_KEY，
+   型號讀取 GEMINI_MODEL，預設 gemini-3.5-flash-lite。
+   後端使用 3001，正式環境讀取 PORT，並提供 dist。
+2. src/App.tsx 改為呼叫 /api/chat，保留原本的畫面與載入狀態。
+   只顯示自己定義的錯誤訊息。
+3. vite.config.ts 移除 define，把 /api 代理到 3001，保留其他設定。
+4. package.json 加入 dev:server、dev:all、start，並安裝需要的套件。
+```
 
-**💡 部署時的重要設定欄位 (以 Render 等雲端平台為例)：**
+原始專案的前端已使用 3000，所以後端改用 3001。
 
-在建立 Web Service (網頁服務) 時，請確保以下欄位設定正確，專案才能順利建置與啟動：
+## 你來驗收
 
-- **Build Command (建置指令)**：`npm install && npm run build`
-  - *說明：安裝所有依賴套件，並執行 Vite 前端的打包編譯程序。*
-- **Start Command (啟動指令)**：`npm run start`
-  - *說明：啟動 Express 伺服器，此伺服器會做為後端 API Proxy，並同時對外提供編譯好的前端靜態檔案。*
+| 操作 | 應看到 |
+| --- | --- |
+| 重新 `npm run build`，在 `dist` 搜尋 `DEMO_ONLY_7391` | 找不到 |
+| 在 `src` 搜尋 `@google/genai` | 找不到 |
+| 執行 `npm run dev:all`，用假金鑰提問 | 顯示自訂的錯誤，按鈕恢復 |
+| 換成真正的金鑰並重啟後端再提問 | 出現回答 |
+| 網路面板的請求與回應 | 沒有金鑰 |
+| 執行 `npm run build`、`npm start` | 一個服務就能使用 |
 
-**⚠️ 雲端部署的重大注意事項：**
+通過後提交「改為 BFF 架構」，並補上 README 說明啟動方式和需要的環境變數名稱。
 
-1. **絕對不可上傳 `.env` 檔案**：`.env` 檔案包含你最敏感的 API 金鑰資訊，絕不能推送至 GitHub。請再三確認專案內的 `.gitignore` 檔案中已經包含 `.env` 以防止意外提交。
-2. **手動設定環境變數**：由於 `.env` 未跟隨程式碼上傳，你必須自行登入 Render (或其他雲端服務) 專案設定後台，找到「Environment Variables」區塊，手動新增一筆名為 `GEMINI_API_KEY` 的金鑰設定，後端伺服器在雲端上運作時才能順利呼叫 Gemini API。
+**不對時這樣說**　「打包後仍然搜尋得到假金鑰。請檢查 vite.config.ts 的 define、src 裡的環境變數，以及 dist 是不是舊檔案。」
 
-[返回B-獨立後端](../README.md)
+## 換你試試
+
+打開[對照版本](轉換為BFF架構的專案/轉換為BBF的專案)的 `server.ts`，找出兩個可以改進的地方。
+
+<details>
+<summary>核對想法</summary>
+
+- 型號寫死為 `gemini-2.5-flash`。這個型號已在 2026 年 12 月停用，應改用環境變數設定。
+- 失敗時把內部錯誤訊息傳給瀏覽器，應改成固定訊息。
+
+對照版本保留當時的做法，它用一個伺服器同時處理開發與正式環境，也是可行的架構。
+
+</details>
+
+## 確認你懂了
+
+金鑰曾經隨網頁公開過，改成 BFF 之後就安全了嗎？
+
+<details>
+<summary>看答案</summary>
+
+不安全，舊金鑰可能已經被複製。要到服務後台停用舊金鑰，換一把新的。Git 紀錄裡曾經提交過的金鑰也一樣要更換。
+
+</details>
+
+[返回選修 B](../README.md)

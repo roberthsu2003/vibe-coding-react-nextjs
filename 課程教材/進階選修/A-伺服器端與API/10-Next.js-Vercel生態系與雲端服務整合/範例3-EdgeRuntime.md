@@ -1,260 +1,80 @@
-# 範例 3：Edge Runtime — 邊緣執行環境
+# 範例 3｜讀懂請求標頭與執行環境
 
-## 目標
+日本遊客打開網站，希望看到日文問候。本章從請求中找出語言，也學會看懂舊教學裡的 `edge` 設定。
 
-了解 **Edge Runtime** 是什麼、與預設的 Node.js Runtime 有何差異，
-並透過一個「根據用戶語言偏好回傳問候語」的實際範例，體驗 Edge 的使用方式與限制。
+**開始前要有**　完成範例 1。
 
----
+**本章位置**　`src/app/api/greeting/route.ts`
 
-## 背景知識：Edge Runtime 是什麼？
+## 你要懂的 20%
 
-### 普通 Serverless Function（Node.js Runtime）
+每次請求都附帶一些說明，稱為請求標頭（Headers），像包裹上的寄件標籤。瀏覽器會自動附上偏好的語言 `accept-language`。部署到 Vercel 後，平台還會加上推測的國家 `x-vercel-ip-country`。
 
-預設情況下，每個 Route Handler 都跑在 **Node.js Runtime**：
+**標頭可以偽造**，適合用來決定顯示哪種語言，不可以用來判斷權限。
 
-```
-用戶在台灣 → 請求送到 美國 Vercel 資料中心 → 執行函式 → 回應回台灣
-              ←────────────── 約 150ms 延遲 ──────────────→
-```
+**執行環境（Runtime）**　程式預設在 Node.js 執行。舊教學常加上這一行：
 
-### Edge Runtime
-
-Vercel 在全球各地（包含亞洲）都有節點（Pop）。
-Edge Runtime 讓你的程式碼在**最靠近用戶的節點**上執行：
-
-```
-用戶在台灣 → 請求送到 東京/新加坡 Vercel Edge 節點 → 執行函式 → 回應
-              ←────────── 約 20ms 延遲 ──────────→
+```ts
+export const runtime = 'edge'
 ```
 
-### 為什麼 Edge Runtime 更快？
+它代表改用邊緣執行環境（Edge Runtime）。**Next.js 16.3 起已棄用這個設定，Vercel 也建議使用 Node.js**，所以看到它時移除即可。本章保留原檔名，是為了讓你認得這個名詞。
 
-1. **地理位置更近** → 網路延遲大幅降低
-2. **冷啟動更快** → Edge Function 啟動時間約 0ms（比 Serverless 的數百 ms 快很多）
+## 交給 AI 的 80%
 
-### 但 Edge Runtime 有限制
-
-Edge Runtime 使用的是 **Web 標準 API**，不支援完整的 Node.js：
-
-| 功能 | Node.js Runtime | Edge Runtime |
-|------|----------------|-------------|
-| `fs`（讀寫檔案） | ✅ | ❌ |
-| `crypto`（Node.js 版）| ✅ | ❌（需用 Web Crypto API） |
-| 第三方 Node.js 套件 | ✅ 大多數 | ⚠️ 需確認相容性 |
-| `Request` / `Response` | ✅ | ✅ |
-| `fetch` | ✅ | ✅ |
-| 執行時間上限 | 5 秒（預設） | 30 秒 |
-
-### 什麼情況適合用 Edge？
-
-| 適合 Edge | 不適合 Edge |
-|-----------|-------------|
-| 根據地理位置、語言轉址 | 資料庫查詢（使用 Node.js 套件） |
-| JWT 驗證（簡單邏輯） | 讀寫本機檔案 |
-| 回傳快取的靜態內容 | 複雜的 Node.js 運算 |
-| A/B 測試分流 | 需要大量記憶體的工作 |
-
----
-
-## 步驟 1：建立一個 Edge Route Handler
-
-在 `src/app/api/greeting/route.ts` 建立一個使用 Edge Runtime 的 API：
-
-```bash
-mkdir -p src/app/api/greeting
+```text
+新增 src/app/api/greeting/route.ts，提供 GET：
+讀取請求標頭 accept-language，zh 開頭回傳「你好」，
+ja 開頭回傳「こんにちは」，其他回傳 Hello。
+另外回傳 country，取自 x-vercel-ip-country，沒有時顯示「未知」。
+使用預設的 Node.js 執行環境，不要加入 runtime 設定。
 ```
 
-建立 `src/app/api/greeting/route.ts`：
+## 你來驗收
 
-```typescript
-// src/app/api/greeting/route.ts
+| 操作 | 應看到 |
+| --- | --- |
+| 開啟 `/api/greeting` | 依瀏覽器語言顯示問候，國家為「未知」 |
+| 用 Postman 加上標頭 `accept-language: ja-JP` | こんにちは |
+| 用 Postman 加上標頭 `accept-language: fr` | Hello |
+| 執行 `npm run build` | 成功，沒有 Edge Runtime 的警告 |
 
-// 這一行是關鍵：告訴 Next.js / Vercel 這個函式要用 Edge Runtime 執行
-export const runtime = 'edge';
+在自己電腦上國家是「未知」，因為那個標頭由 Vercel 加上。通過後提交「加入多語問候 API」。
 
+**不對時這樣說**　「Postman 改了 accept-language 仍然回傳「你好」。請確認程式讀的是 request.headers，而不是伺服器自己的語言設定。」
+
+## 換你試試
+
+請 AI 加入韓文「안녕하세요」，再用 Postman 送出 `ko-KR` 驗證。
+
+## 確認你懂了
+
+可以用 `x-vercel-ip-country` 判斷「台灣來的就是店員，給他看庫存」嗎？
+
+<details>
+<summary>看答案</summary>
+
+不可以。它只是推測的位置，也可能是任何台灣的訪客。看庫存屬於權限問題，要用登入身分判斷。
+
+</details>
+
+## 卡住時對照
+
+先試著請 AI 修正，仍無法通過驗收再打開。
+
+<details>
+<summary>參考程式｜src/app/api/greeting/route.ts</summary>
+
+```ts
 export async function GET(request: Request) {
-  // Edge Runtime 可以讀取請求的 Headers
-  // Vercel 會自動在請求中注入地理位置資訊
-  const headers = request.headers;
-
-  // 取得用戶的語言偏好（瀏覽器設定）
-  const acceptLanguage = headers.get('accept-language') ?? 'en';
-
-  // 取得 Vercel 注入的地理位置資訊（部署到 Vercel 後才有值，本機開發為 undefined）
-  const country = headers.get('x-vercel-ip-country') ?? '未知';
-  const city = headers.get('x-vercel-ip-city') ?? '未知';
-
-  // 根據語言偏好決定問候語
-  let greeting = 'Hello';
-  if (acceptLanguage.startsWith('zh')) {
-    greeting = '你好';
-  } else if (acceptLanguage.startsWith('ja')) {
-    greeting = 'こんにちは';
-  } else if (acceptLanguage.startsWith('ko')) {
-    greeting = '안녕하세요';
-  }
-
-  return Response.json({
-    greeting,
-    message: `${greeting}！你來自 ${country} 的 ${city}`,
-    acceptLanguage,
-    country,
-    city,
-    runtime: 'edge',  // 讓學生知道這個 API 跑在 Edge
-  });
+  const language = request.headers.get('accept-language') ?? ''
+  const country = request.headers.get('x-vercel-ip-country') ?? '未知'
+  const greeting = language.startsWith('zh') ? '你好'
+    : language.startsWith('ja') ? 'こんにちは' : 'Hello'
+  return Response.json({ greeting, country })
 }
 ```
 
----
+</details>
 
-## 步驟 2：測試 Edge Route Handler（本機）
-
-啟動開發伺服器，訪問：
-
-```
-http://localhost:3000/api/greeting
-```
-
-本機開發時，地理位置 Header 不會有真實的值（Vercel 只在雲端注入），
-但你可以確認 `runtime: "edge"` 的回應格式：
-
-```json
-{
-  "greeting": "Hello",
-  "message": "Hello！你來自 未知 的 未知",
-  "acceptLanguage": "zh-TW,zh;q=0.9,en;q=0.8",
-  "country": "未知",
-  "city": "未知",
-  "runtime": "edge"
-}
-```
-
-> **💡 台灣用戶的 `accept-language` 通常是 `zh-TW`，所以 greeting 會是「你好」。**
-
----
-
-## 步驟 3：模擬不同語言（用 curl 傳入 Header）
-
-用 curl 測試不同語言偏好：
-
-```bash
-# 模擬日文使用者
-curl -H "Accept-Language: ja-JP" http://localhost:3000/api/greeting
-
-# 模擬韓文使用者
-curl -H "Accept-Language: ko-KR" http://localhost:3000/api/greeting
-
-# 模擬英文使用者
-curl -H "Accept-Language: en-US" http://localhost:3000/api/greeting
-```
-
----
-
-## 步驟 4：比較 Edge 與 Node.js Runtime 的回應速度
-
-讓我們建立兩個功能相同但 Runtime 不同的 API，在部署後比較速度差異：
-
-建立 `src/app/api/ping-node/route.ts`（Node.js Runtime）：
-
-```typescript
-// src/app/api/ping-node/route.ts
-
-// 不寫 export const runtime，預設就是 Node.js
-export async function GET() {
-  return Response.json({
-    message: 'pong',
-    runtime: 'nodejs',
-    timestamp: Date.now(),
-  });
-}
-```
-
-建立 `src/app/api/ping-edge/route.ts`（Edge Runtime）：
-
-```typescript
-// src/app/api/ping-edge/route.ts
-
-export const runtime = 'edge';  // ← 唯一的差異
-
-export async function GET() {
-  return Response.json({
-    message: 'pong',
-    runtime: 'edge',
-    timestamp: Date.now(),
-  });
-}
-```
-
-> **⚠️ 本機測試看不出差異**
-> 速度差異在部署到 Vercel 後才會明顯，尤其是從地理位置遠的地方發出請求時。
-> 本地開發兩者都是 localhost，延遲相同。
-
----
-
-## 步驟 5：了解 Edge Runtime 的限制（親手觸發錯誤）
-
-Edge Runtime 不支援 Node.js 的 `fs` 模組。
-讓我們親身體驗這個限制：
-
-建立 `src/app/api/test-edge-limit/route.ts`：
-
-```typescript
-// src/app/api/test-edge-limit/route.ts
-export const runtime = 'edge';
-
-export async function GET() {
-  // ❌ 這行會在 build 時或執行時報錯
-  // const fs = require('fs');  // CommonJS require 在 Edge 中完全不支援
-
-  // ✅ Web 標準 API 在 Edge 中可以使用
-  const encoded = btoa('Hello Edge!');  // Base64 encoding（Web API）
-  const decoded = atob(encoded);
-
-  return Response.json({
-    encoded,
-    decoded,
-    webCryptoAvailable: typeof crypto !== 'undefined',
-    message: 'Web 標準 API 在 Edge 中運作正常',
-  });
-}
-```
-
-訪問 `http://localhost:3000/api/test-edge-limit`，你會看到：
-
-```json
-{
-  "encoded": "SGVsbG8gRWRnZSE=",
-  "decoded": "Hello Edge!",
-  "webCryptoAvailable": true,
-  "message": "Web 標準 API 在 Edge 中運作正常"
-}
-```
-
----
-
-## 重點整理
-
-```
-需要速度（全球用戶、簡單邏輯）？      → 用 Edge Runtime
-需要 Node.js 套件、資料庫連線？       → 用 Node.js Runtime（預設）
-不確定？                              → 先用 Node.js Runtime
-```
-
-在 Next.js 中，`export const runtime = 'edge'` 這一行是唯一的差異。
-大多數情況下，使用預設的 Node.js Runtime 就足夠了。
-
----
-
-## ✅ 本步驟完成確認
-
-- [ ] `src/app/api/greeting/route.ts` 已建立，包含 `export const runtime = 'edge'`
-- [ ] 訪問 `/api/greeting` 可看到根據 `accept-language` Header 決定的問候語
-- [ ] 已建立 `ping-node` 和 `ping-edge` 兩個對照 API
-- [ ] 理解 Edge 不支援 `fs` 等 Node.js 模組
-
----
-
-[上一範例：範例 2 - Image Optimization](範例2-ImageOptimization.md) | [下一範例：範例 4 - Vercel Blob](範例4-VercelBlob.md)
-
-[返回A-伺服器端與API](../README.md)
+[上一篇｜範例 2](範例2-ImageOptimization.md) · [返回單元](主題.md) · [下一篇｜範例 4](範例4-VercelBlob.md)

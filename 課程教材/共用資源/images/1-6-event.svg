@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>有人操作 → 改資料 → 更新畫面</title>
+<desc>點擊增加後數量由一變二，再更新金額為 120 元。</desc>
+<defs><marker id="h42596e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#42596e"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">有人操作 → 改資料 → 更新畫面</text>
+<rect x="44" y="110" width="320" height="130" rx="14" fill="#155ab0" stroke="#155ab0" stroke-width="2"/>
+<text x="204" y="169" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">1　有人操作</text>
+<text x="204" y="201" font-size="22" fill="#fff" text-anchor="middle">點擊「增加」</text>
+<path d="M364 175H428" fill="none" stroke="#42596e" stroke-width="4" marker-end="url(#h42596e)"/>
+<rect x="440" y="110" width="320" height="130" rx="14" fill="#153356" stroke="#153356" stroke-width="2"/>
+<text x="600" y="169" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">2　改資料</text>
+<text x="600" y="201" font-size="22" fill="#fff" text-anchor="middle">count：1 → 2</text>
+<path d="M760 175H824" fill="none" stroke="#42596e" stroke-width="4" marker-end="url(#h42596e)"/>
+<rect x="836" y="110" width="320" height="130" rx="14" fill="#087055" stroke="#087055" stroke-width="2"/>
+<text x="996" y="169" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">3　更新畫面</text>
+<text x="996" y="201" font-size="22" fill="#fff" text-anchor="middle">60 × 2 = 120 元</text>
+<text x="204" y="290" font-size="25" font-weight="700" fill="#155ab0" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, 'Noto Sans TC', 'PingFang TC', monospace" xml:space="preserve">onclick</text>
+<text x="600" y="290" font-size="25" font-weight="700" fill="#153356" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, 'Noto Sans TC', 'PingFang TC', monospace" xml:space="preserve">change(1)</text>
+<text x="996" y="290" font-size="25" font-weight="700" fill="#087055" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, 'Noto Sans TC', 'PingFang TC', monospace" xml:space="preserve">output.value</text>
+<text x="44" y="360" font-size="25" fill="#42596e">少了第 2 步，數字會對不上。少了第 3 步，畫面不會改變。</text>
+</svg>

@@ -1,36 +1,106 @@
 # 選修 F｜用測試守住補貨規則
 
-[選修總覽](../README.md) · [動手做](#動手做讓錯誤先出現) · [延伸講義](#延伸講義) · [課堂練習](#課堂練習三選一)
+店長規定「庫存低於 5 件才補貨」。有一次請 AI 調整報表，它順手把「低於」改成「小於等於」，紅茶剛好 5 件也被列入。畫面看起來很正常，沒有人發現。
 
-店長規定庫存低於五件才補貨。改版後紅茶剛好五件卻被列入，你要用測試重現錯誤，並在發布前攔下它。
+本章寫下規則的測試，以後無論誰修改，錯了都會立刻知道。
 
-**開始前要有**　第 2 階段 product-node 的練習副本。另備第 3 階段 product-react，供後面測試前端和靜態部署。
+**開始前要有**　第 2 階段 `product-node` 的練習副本，做法見[選修總覽](../README.md)。
 
-## 你要理解的 20%
+**本章位置**　新檔案 `report.spec.js`
 
-單元測試（Unit Test）給函式固定輸入並比對輸出。先測門檻上下，再用模擬測試（Mock）控制外部請求，避免拿真實服務當固定答案。
+## 你要懂的 20%
 
-## 動手做｜讓錯誤先出現
+測試就是**給固定的輸入，確認得到固定的答案**。像考卷附上標準答案，每次修改後自動改一次考卷。
 
-1. 在 product-node 執行 `npm install` 與 `npm test`。將 `report.js` 的小於改成小於等於，重跑一次並找到紅茶邊界對應的失敗訊息。
-2. 將下列提示詞交給人工智慧（AI）工具。請先讀懂計畫，操作只限練習副本。
+最容易出錯的是剛好在門檻的數字，所以一定要測門檻本身，以及它的前一個和後一個：
 
-```text
-我正在做商品管理系統的練習副本。
-只在副本加一份 Vitest 測試，保留原本的 npm test。
-測試庫存 4、5、6 和門檻變成 6 的情況。
-先解釋失敗原因，再把 report.js 修回正確規則。
-請先說明修改位置和測試步驟，不改檔也不上傳。
+![門檻為五時，要測四、五、六](../../共用資源/images/f-boundary.svg)
+
+**由你決定標準答案，不是 AI。** 如果讓 AI 看著程式寫測試，它可能會把錯誤的結果當成正確答案。
+
+**看懂這幾行**
+
+```js
+expect(report(rows)).toEqual({ total: 15, low: ['拿鐵'] })
 ```
 
-3. 在副本執行以下指令。把 Vitest 的檔案命名為 `.spec.js`，原有的 Node.js 測試仍單獨執行。
+- `report(rows)` 是實際結果。
+- `toEqual` 後面是你規定的答案。
+- 兩邊不同就失敗，並列出差異。
+
+## 動手準備
+
+在練習副本執行：
 
 ```sh
 npm install -D vitest
 npm pkg set "scripts.check=vitest run report.spec.js"
 ```
 
-4. 新增完整的 `report.spec.js`。
+## 交給 AI 的 80%
+
+```text
+請新增 report.spec.js，使用 Vitest 測試 report.js 的 report 函式。
+規則由我指定，不要從程式推測答案：
+庫存 4、5、6 的三件商品，預設門檻 5，只有庫存 4 要補貨，總數是 15。
+門檻改成 6 時，庫存 4 和 5 要補貨，6 不用。
+測試名稱用中文說明規則。不要修改 report.js，也不要更動原本的 npm test。
+```
+
+## 你來驗收
+
+| 操作 | 應看到 |
+| --- | --- |
+| 執行 `npm run check` | 全部通過 |
+| **故意改錯**：把 `report.js` 的 `<` 改成 `<=`，再執行 | 失敗，差異中多了紅茶 |
+| 改回 `<` 再執行 | 恢復通過 |
+| 執行 `npm test` | 原本的測試也通過 |
+
+一定要看過一次失敗。**從來沒有失敗過的測試，可能什麼都沒檢查到。** 通過後提交「加入補貨門檻測試」。
+
+**不對時這樣說**　「測試失敗後，你修改了預期答案來通過。請還原測試，規則是低於 5 件才補貨，應該修正 report.js。」
+
+## 換你試試
+
+請先寫下答案，再請 AI 加入測試：清單是空的時候，總數和補貨清單各是什麼？庫存是 0 呢？
+
+<details>
+<summary>核對想法</summary>
+
+空清單的總數是 0，補貨清單是空的。庫存 0 低於 5，所以要補貨。
+
+</details>
+
+## 確認你懂了
+
+全部測試都通過，代表作品沒有錯誤嗎？
+
+<details>
+<summary>看答案</summary>
+
+不代表。測試只能證明你寫下的情況是對的。沒想到的情況、畫面是否好用，仍然要親自檢查。
+
+</details>
+
+## 延伸單元與學習順序
+
+| 順序 | 單元 | 完成後你會有 |
+| --- | --- | --- |
+| 1 | [單元測試](03.5-UnitTesting/主題.md) | 計算、元件與失敗畫面的測試 |
+| 2 | [發布靜態網站到 Vercel](static-deploy-vercel/README.md) | 手機能開啟的網址 |
+| 3 | [發布到 GitHub Pages](github-docs-site/README.md) | 推送後自動發布 |
+| 4 | [雲端名片](Next.js_Vercel_雲端名片/README.md) | 整合圖片、計數與留言的作品 |
+
+第 4 項需要先完成[選修 A 的雲端功能](../A-伺服器端與API/10-Next.js-Vercel生態系與雲端服務整合/主題.md)範例 1、2、5。
+
+> 靜態主機只能提供網頁檔案，不能執行登入或伺服器動作。第 4、5 階段的作品請部署到 Vercel。
+
+## 卡住時對照
+
+先試著請 AI 修正，仍無法通過驗收再打開。
+
+<details>
+<summary>參考程式｜report.spec.js</summary>
 
 ```js
 import { expect, test } from 'vitest'
@@ -42,63 +112,15 @@ const rows = [
   { name: '美式咖啡', stock: 6 }
 ]
 
-test('門檻本身不必補貨', () => {
+test('剛好等於門檻時不必補貨', () => {
   expect(report(rows)).toEqual({ total: 15, low: ['拿鐵'] })
+})
+
+test('門檻可以調整', () => {
   expect(report(rows, 6).low).toEqual(['拿鐵', '紅茶'])
 })
 ```
 
-5. 執行 `npm run check`，查看預期和實際清單。把判斷改回 `item.stock < limit`，重跑兩套測試和 `npm run report`。測試資料總數是 15，實際四筆練習資料仍是 18。
-6. 在前端副本依下方元件測試和模擬測試設定，讓 `fetch` 分別回傳空陣列、四筆資料和錯誤。每次測試後還原模擬，核對找不到商品、四張卡片及載入失敗。
-7. 發布前在 product-react 執行 `npm run build` 和 `npm run preview`。Vercel 靜態站使用該專案為根目錄，輸出 `dist`。GitHub Pages 子路徑另需設定 Vite 的 `base`，將 `fetch('/products.json')` 改成 `fetch(import.meta.env.BASE_URL + 'products.json')`，再驗證資料請求。
+</details>
 
-> 第 5 階段的登入和伺服器動作不能由靜態主機執行。物件儲存與請求頻率限制可另讀下方 Vercel Blob 和 Redis 練習。
-
-> **常見問題**　若 Vitest 找不到測試，核對檔名與 scripts.check 都是 report.spec.js，並確認在副本目錄。
-
-**換你試試**　加入零庫存與空清單，驗證空清單合計為零且沒有補貨品。
-
-## 延伸講義
-
-> 原始範例保留匯出時的內容。請用假值比對，切勿把真實金鑰（Key）放進原始前端。原始說明中的 `.env.local` 需在本機副本自行建立。
-
-以下講義可獨立操作。先看各自的起始檔和套件設定。凡是以 `cd 課程教材/` 開頭的指令，都從儲存庫根目錄執行。
-
-### [03.5 - 單元測試（Unit Tests）：Vitest / Jest](03.5-UnitTesting/主題.md)
-
-- [範例1-純函式單元測試](03.5-UnitTesting/範例1-純函式單元測試.md)
-- [範例2-React元件測試](03.5-UnitTesting/範例2-React元件測試.md)
-- [範例3-自訂Hook測試](03.5-UnitTesting/範例3-自訂Hook測試.md)
-- [範例4-Mock與外部依賴](03.5-UnitTesting/範例4-Mock與外部依賴.md)
-
-### [第 4 站｜把計數器放到 Vercel](static-deploy-vercel/README.md)
-
-- [專案目錄｜ai_studio_專案來源/dual-competition-timers](static-deploy-vercel/ai_studio_專案來源/dual-competition-timers)
-- [專案目錄｜專案完成/dual-competition-timers完成](static-deploy-vercel/專案完成/dual-competition-timers完成)
-
-### [將靜態網頁部署至 GitHub Pages](github-docs-site/README.md)
-
-- [專案目錄｜ai_studio_專案來源/dual-competition-timers](github-docs-site/ai_studio_專案來源/dual-competition-timers)
-- [專案目錄｜專案完成/dual-competition-timers完成](github-docs-site/專案完成/dual-competition-timers完成)
-
-### [實戰：打造極簡個人社交名片](Next.js_Vercel_雲端名片/README.md)
-
-
-**維護與效能**　[圖片最佳化](../A-伺服器端與API/10-Next.js-Vercel生態系與雲端服務整合/範例2-ImageOptimization.md) · [邊緣執行環境](../A-伺服器端與API/10-Next.js-Vercel生態系與雲端服務整合/範例3-EdgeRuntime.md) · [Vercel Blob](../A-伺服器端與API/10-Next.js-Vercel生態系與雲端服務整合/範例4-VercelBlob.md) · [Redis 限流](../A-伺服器端與API/10-Next.js-Vercel生態系與雲端服務整合/範例5-UpstashRedis計數與限流.md)。
-
-## 課堂練習（三選一）
-
-提示詞請連同本章情境傳給工具，只在副本練習，保留已通過的功能。
-
-| 情境 | 功能與提示詞 | 完成標準 |
-| --- | --- | --- |
-| 店長想調整門檻 | 請再測門檻為 4 和 7 的清單。 | 前者零筆，後者三筆。 |
-| 客服需要可靠的失敗提示 | 請模擬讀取失敗，核對畫面文字。 | 顯示載入失敗，不是空清單。 |
-| 維護人員要追蹤效能 | 請比較兩次建置的檔案大小和商品請求。 | 記下相同操作條件、大小與狀態碼。 |
-
-## 自我檢核
-
-- [ ] 我能說明「讓錯誤先出現」的資料從哪裡來，結果要到哪裡看。
-- [ ] 我已測過正常與失敗情境，能說明如何復原練習副本。
-
-[上一條｜保留商品搜尋條件](../E-前端進階/README.md)
+[上一條｜選修 E](../E-前端進階/README.md) · [返回選修總覽](../README.md)

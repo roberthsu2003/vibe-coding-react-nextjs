@@ -1,97 +1,70 @@
-# 範例 1：建立 Express 基礎後端
+# 範例 1｜讓後端回答第一句話
 
-## 目標
+接上複雜的 AI 之前，先確認後端真的會動。本章做一個只回報狀態的 API。
 
-在這一個範例中，我們要為 `bff-example` 專案加入後端伺服器的能力。我們將建立一個簡單的 Express 伺服器，並確認它能夠順利啟動跑起來。這會是我們專屬的 API 代理（Proxy）。
+**開始前要有**　完成範例 0。
 
-> **提示**：如果這一步有順利完成，那就代表你的 Node.js 能順利運行後端程式了！
+**本章位置**　`server/server.ts`
 
----
+## 你要懂的 20%
 
-## 步驟 1：建立 server.ts
+Express 是 Node.js 的網站框架。你只要描述規則：「有人來這個網址，就這樣回答」。
 
-在我們剛才建立好的 `server` 資料夾裡面，新增一個名為 `server.ts` 的檔案。
+啟動後它會**一直等待**，終端機看起來像停住，這是正常的。按 `Ctrl+C` 才會結束。
 
-請在 `server/server.ts` 中填入以下程式碼：
+伺服器要先有一個簡單的狀態網址。出問題時先開它，就能知道是「後端沒啟動」還是「功能寫錯」。
 
-```typescript
-import express from 'express';
-import cors from 'cors';
+**看懂這幾行**
 
-const app = express();
-const PORT = parseInt(process.env.PORT || '3000', 10);
-// 💡 小知識：為什麼 `process` 不用 import 就能直接使用？
-// 因為 `process` 是 Node.js 內建的「全域物件 (Global Object)」。
-// 只要程式是運行在 Node.js 環境中，系統就會自動載入它，讓我們能隨時讀取系統環境變數。
+```ts
+app.use(express.json({ limit: '10kb' }))
 
-// Middleware 設置
-app.use(cors()); // 允許跨域請求 (測試階段非常方便)
-app.use(express.json()); // 讓 Express 可以解析來自前端的 JSON 格式資料
+app.get('/api/status', (_req, res) => {
+  res.json({ status: 'ok' })
+})
 
-// 建立一個簡單的 GET API，用來測試伺服器是否正常運作
-app.get('/api/status', (req, res) => {
-  res.json({ message: 'BFF 伺服器運作正常！', status: 'OK' });
-});
-
-// 啟動伺服器
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`[Server] Express 伺服器已啟動: http://localhost:${PORT}`);
-});
+app.listen(port)
 ```
 
-對於剛接觸後端的初學者來說，我們來逐一拆解這段程式碼的意義：
+- 第一行讓後端看得懂 JSON，並限制最大 10 KB。
+- `req` 是收到的請求，`res` 是要送回的回應。
+- `listen` 開始等待請求。
 
-1. **`import ...` (載入套件)**：就像是準備工具箱，我們把 `express`（用來架設後端伺服器的核心）和 `cors`（處理安全性與跨網域連線的工具）拿出來準備使用。
-2. **`const app = express();` (建立應用程式)**：我們正式「喚醒」一個 Express 伺服器應用程式，接下來所有的設定與 API 都會圍繞著這個 `app` 進行。
-3. **`const PORT = ...` (設定通訊埠)**：伺服器就像一棟大樓，Port 就像是大樓裡的「專屬櫃台號碼」（例如這裡設定為 `3000`），這樣前端才知道要去哪個特定的櫃台找後端拿資料。
-4. **`app.use(...)` (設定中介軟體/Middleware)**：這像是設立檢查哨或翻譯官。`cors()` 允許我們的前端可以順利取得後端資料而不被瀏覽器阻攔；`express.json()` 則是讓伺服器能看懂前端送來的 JSON 格式資料。
-5. **`app.get('/api/status', ...)` (建立 API 路由)**：我們開通了一個專屬的網址路徑（`/api/status`）。當前端程式發送請求來到這個路徑時，伺服器就會給予固定的回應（一段說明運作正常的訊息）。這通常用來當作「健康檢查」，確認伺服器沒有當機。
-6. **`app.listen(...)` (啟動伺服器)**：最後，這行指令讓伺服器正式「開門營業」，並且持續保持警戒，等待並處理任何來到 `3000` 櫃台的請求。
+## 交給 AI 的 80%
 
----
-
-## 步驟 2：加入啟動後端的指令
-
-打開專案根目錄下的 `package.json`，找到 `"scripts"` 區塊。我們需要新增一個專門用來開發階段啟動後端的指令。
-
-你可以加入一條 **`"dev:server": "tsx server/server.ts"`** 的設定：
-
-```json
-  "scripts": {
-    "dev": "vite",
-    "dev:server": "tsx server/server.ts",  // 增加這行！
-    "build": "tsc -b && vite build",
-    "lint": "eslint .",
-    "preview": "vite preview"
-  },
-```
-
-這行指令告訴 npm，當我們執行 `dev:server` 時，請使用 `tsx`（一個現代高效、不需編譯就能直接執行 TypeScript 檔案的工具）去執行我們的 `server.ts`。
-
----
-
-## 步驟 3：測試啟動伺服器
-
-打開終端機，確保你現在位於 `bff-example` 資料夾內，輸入以下指令：
-
-```bash
-npm run dev:server
-```
-
-如果一切順利，你應該會在終端機看到類似這樣的啟動訊息：
 ```text
-[Server] Express 伺服器已啟動: http://localhost:3000
+新增 server/server.ts，使用 Express、TypeScript 和 ES Module：
+能解析最大 10KB 的 JSON。
+GET /api/status 回傳 { status: 'ok' }，不要透露環境變數或檔案路徑。
+連接埠讀取 PORT，預設 3000，啟動後在終端機顯示網址。
 ```
 
-恭喜！你的後端伺服器已經成功啟動囉。
+## 你來驗收
 
-你可以打開瀏覽器，輸入網址：[http://localhost:3000/api/status](http://localhost:3000/api/status)。
-畫面應該會顯示 `{"message":"BFF 伺服器運作正常！","status":"OK"}`，表示你的後端已經成功收到請求並回傳資料了！
+| 操作 | 應看到 |
+| --- | --- |
+| 執行 `npm run dev:server` | 終端機顯示後端網址，並持續等待 |
+| 開啟 `http://localhost:3000/api/status` | `{"status":"ok"}` |
+| 把 `ok` 改成 `ready` 並存檔，重新整理 | 變成 `ready`，不必手動重啟 |
+| 開啟 `/api/none` | 404 |
 
-確認沒問題後，回到終端機按下 `Ctrl + C` 終止伺服器運作，準備進入下一個範例。
+改回 `ok`，提交「建立 Express 後端」。
 
----
+**不對時這樣說**　「終端機出現 EADDRINUSE。請說明如何找出占用 3000 的程式，先讓我確認是不是我自己開的，不要直接結束它。」
 
-[下一範例：範例 2 - 串接 Gemini API 與保護金鑰](範例2-串接GeminiAPI與保護金鑰.md)
+## 換你試試
 
-[返回B-獨立後端](../README.md)
+請 AI 讓 `/api/status` 多回傳啟動了幾秒。重新啟動後，數字應該從 0 開始。
+
+## 確認你懂了
+
+`npm run dev:server` 執行後游標不動，是當機了嗎？
+
+<details>
+<summary>看答案</summary>
+
+不是。伺服器正在等待請求。用瀏覽器開啟狀態網址，有回應就代表正常。
+
+</details>
+
+[上一篇｜範例 0](範例0-建立專案.md) · [返回單元](主題.md) · [下一篇｜範例 2](範例2-串接GeminiAPI與保護金鑰.md)

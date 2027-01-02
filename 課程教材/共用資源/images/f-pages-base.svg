@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>網站住在子資料夾裡</title>
+<desc>GitHub Pages 專案網址多一層儲存庫名稱，base 要填相同名稱。</desc>
+<defs><marker id="hb32d32" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b32d32"/></marker><marker id="h087055" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087055"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">網站住在子資料夾裡</text>
+<text x="44" y="122" font-size="27" fill="#102d48" font-family="ui-monospace, Menlo, Consolas, 'Noto Sans TC', 'PingFang TC', monospace" xml:space="preserve">https://帳號.github.io/</text>
+<text x="440" y="122" font-size="27" font-weight="700" fill="#087055" font-family="ui-monospace, Menlo, Consolas, 'Noto Sans TC', 'PingFang TC', monospace" xml:space="preserve">timer/</text>
+<text x="570" y="122" font-size="24" font-weight="700" fill="#087055">← 儲存庫名稱</text>
+<rect x="44" y="170" width="300" height="90" rx="14" fill="#b32d32" stroke="#b32d32" stroke-width="2"/>
+<text x="194" y="225" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">沒設 base</text>
+<path d="M344 215H434" fill="none" stroke="#b32d32" stroke-width="4" marker-end="url(#hb32d32)"/>
+<rect x="446" y="170" width="710" height="90" rx="14" fill="#fbeaea" stroke="#b32d32" stroke-width="2"/>
+<text x="801" y="225" font-size="26" font-weight="700" fill="#b32d32" text-anchor="middle">到 /assets/ 找檔案 → 404，畫面空白</text>
+<rect x="44" y="290" width="300" height="90" rx="14" fill="#087055" stroke="#087055" stroke-width="2"/>
+<text x="194" y="345" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">base: '/timer/'</text>
+<path d="M344 335H434" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<rect x="446" y="290" width="710" height="90" rx="14" fill="#e6f4ef" stroke="#087055" stroke-width="2"/>
+<text x="801" y="345" font-size="26" font-weight="700" fill="#087055" text-anchor="middle">到 /timer/assets/ 找檔案 → 正常</text>
+</svg>

@@ -1,57 +1,140 @@
 # 選修 B｜用 Express 建立獨立後端
 
-[選修總覽](../README.md) · [動手做](#動手做讓兩個服務分工) · [延伸講義](#延伸講義) · [課堂練習](#課堂練習三選一)
+客服系統、點餐機和網站都要讀同一份商品，資料不能只藏在網站裡。本章把商品資料交給一個獨立的後端服務，網站再向它拿資料。
 
-客服要查價，顧客看到的型錄仍須排除庫存。先用公開商品練習把網站和服務分開啟動。
+**開始前要有**　第 3 階段 `product-react` 的練習副本，做法見[選修總覽](../README.md)。你會同時開兩個終端機。
 
-**開始前要有**　第 3 階段 product-react 副本，另在旁邊建立 product-server。使用 Node.js、npm 和兩個終端機（Terminal）。
+**本章位置**　新資料夾 `shop/product-server`，以及前端副本的 `vite.config.ts`
 
-## 你要理解的 20%
+## 你要懂的 20%
 
-前端專用後端（BFF）負責整理回應。開發時 Vite 代理（Proxy）轉送 /api，正式環境若網站與服務不同來源，必須另外設定跨來源資源共用（CORS）。這項設定不會替你驗證會員身分。
+像餐廳分成外場和廚房：外場（前端）面對顧客，廚房（後端）準備餐點。專門替某個前端準備資料的後端，稱為 BFF（Backend For Frontend）。
 
-## 動手做｜讓兩個服務分工
+分開後有兩個網址：前端在 5173，後端在 3000。瀏覽器預設不讓網頁讀取另一個來源的資料，所以開發時請 Vite 當傳話的人，稱為代理（Proxy）。
 
-1. 先在前端執行 `npm run dev`。在瀏覽器打開 `/api/products`，觀察目前還拿不到商品陣列。
-2. 將下列提示詞交給人工智慧（AI）工具。請先讀懂計畫，操作只限練習副本。
+![開發時由 Vite 轉送，正式環境由 Express 同時提供](../../共用資源/images/b-proxy.svg)
 
-```text
-我正在做商品管理系統的練習副本。
-請說明如何調整 product-server/index.js 與前端的 vite.config.ts。
-新增 GET /api/products，僅回編號、品名和價格。
-保留前端原本的檔案載入，測一次服務開啟和關閉。
-請先說明修改位置和測試步驟，不改檔也不上傳。
+**看到網頁不代表後端有啟動**，兩個服務要分別確認。
+
+**看懂這幾行**
+
+```js
+app.get('/api/products', (_req, res) => {
+  res.json(items.map(({ id, name, price }) => ({ id, name, price })))
+})
 ```
 
-3. 在 `product-server` 執行以下指令，將前端 `public/products.json` 複製到同一層。
+- `app.get` 表示「有人用 GET 來這個網址時，執行後面的函式」。
+- `res.json` 把資料送回去。
+- 只挑三個欄位，庫存就不會離開後端。
+
+## 動手準備
+
+在 `shop` 資料夾開啟終端機：
 
 ```sh
+mkdir product-server
+cd product-server
+git init
 npm init -y
-npm pkg set type=module
-npm pkg set "scripts.start=node index.js"
-npm install express cors
+npm pkg set type=module "scripts.start=node index.js"
+npm install express
 ```
 
-新增完整的 `index.js`。
+建立 `.gitignore`，內容寫 `node_modules`。再把前端的 `public/products.json` 複製到 `product-server`。
+
+## 交給 AI 的 80%
+
+### 第一輪｜建立後端
+
+```text
+在 product-server 新增 index.js，使用 Express 和 ES Module。
+啟動時讀取同資料夾的 products.json。
+提供 GET /api/products，只回傳 id、name、price，不能出現庫存。
+連接埠讀取 PORT，預設 3000。這一輪不要更改前端。
+```
+
+## 你來驗收
+
+| 操作 | 應看到 |
+| --- | --- |
+| 在 `product-server` 執行 `npm start`，開啟 `http://localhost:3000/api/products` | 四筆商品，每筆只有三個欄位 |
+| 搜尋回應中的 `stock` | 找不到 |
+| 按 `Ctrl+C` 停止後重新整理 | 無法連線，證明資料來自這個服務 |
+
+重新啟動後端，提交「建立商品後端」。
+
+### 第二輪｜接上前端
+
+```text
+我有兩個專案：後端在 http://localhost:3000，前端是 Vite + React。
+請調整前端的 vite.config.ts，把 /api 轉送到後端。
+如果檔案已經存在，只加入 server.proxy，保留其他設定。
+不要更改 App.tsx，原本的商品頁要照常運作。
+```
+
+| 操作 | 應看到 |
+| --- | --- |
+| 重新啟動前端，開啟前端網址加上 `/api/products` | 和後端相同的四筆資料 |
+| 關閉後端再重新整理這個網址 | 出現錯誤，網路面板是紅色 |
+| 開啟前端首頁 | 商品頁仍正常，因為它還在讀自己的 JSON |
+
+通過後提交「設定開發代理」。
+
+**不對時這樣說**　「前端的 /api/products 回傳的是一整頁 HTML。請檢查代理設定是否生效，並提醒我修改 vite.config.ts 後要重新啟動。」
+
+## 換你試試
+
+請 AI 在後端加入 `GET /api/products/:id`。編號 3 回傳紅茶，編號 99 回傳 404，編號 `abc` 回傳 400。
+
+## 確認你懂了
+
+開發時靠 Vite 代理就能連上後端，正式上線後代理還在嗎？
+
+<details>
+<summary>看答案</summary>
+
+不在。Vite 代理只存在於開發伺服器。正式環境有兩種做法：由後端同時提供網頁，網址就相同；或是分開部署，並由後端設定跨來源資源共用（CORS），允許你的網站讀取。
+
+</details>
+
+## 接著練習保護金鑰
+
+後端的另一個重要用途是保管金鑰。
+
+| 單元 | 內容 | 適合 |
+| --- | --- | --- |
+| [BFF 與 Express 代理](04-BFF與Express代理/主題.md) | 五個範例，從空專案做出 AI 問答 | 想一步一步學 |
+| [改造 AI Studio 專案](BFF+Express_API_proxy/README.md) | 把現成專案改成安全的架構 | 完成上一個單元後挑戰 |
+
+不想管理伺服器時，可以比較[選修 C 的無伺服器做法](../C-AI應用整合/README.md)。
+
+## 卡住時對照
+
+先試著請 AI 修正，仍無法通過驗收再打開。
+
+<details>
+<summary>參考程式｜product-server/index.js</summary>
 
 ```js
 import express from 'express'
-import cors from 'cors'
 import { readFileSync } from 'node:fs'
 
 const app = express()
 const items = JSON.parse(readFileSync('products.json', 'utf8'))
-if (process.env.FRONTEND_ORIGIN) {
-  app.use(cors({ origin: process.env.FRONTEND_ORIGIN }))
-}
-app.get('/api/products', (req, res) => {
+
+app.get('/api/products', (_req, res) => {
   // 只挑公開欄位，這份清單不提供庫存。
   res.json(items.map(({ id, name, price }) => ({ id, name, price })))
 })
+
 app.listen(Number(process.env.PORT || 3000))
 ```
 
-4. 在後端執行 `npm start`。先開 `http://localhost:3000/api/products`，確認有四筆。前端若沒有 `vite.config.ts`，建立下方完整設定。若已有設定，只合併 `server`，保留原有外掛。
+</details>
+
+<details>
+<summary>參考程式｜vite.config.ts（沒有其他設定時）</summary>
 
 ```ts
 import { defineConfig } from 'vite'
@@ -61,45 +144,6 @@ export default defineConfig({
 })
 ```
 
-5. 重啟前端並開啟前端網址加 `/api/products`。兩邊結果應一致。原本的編輯表單需要六欄，請勿直接把三欄回應傳給它。
-6. 若要獨立部署到 Render，以僅含 `product-server` 的儲存庫根目錄為起點。建置用 `npm install`，啟動用 `npm start`，`FRONTEND_ORIGIN` 填前端正式來源，不加路徑。前端正式版改用服務的完整網址。部署前確認已移除所有內部測試資料。
+</details>
 
-> **常見問題**　若回應是網頁標記，先確認後端有啟動，再核對代理設定和前端連接埠。
-
-**換你試試**　加入商品編號查詢，編號 3 回傳紅茶，不存在的編號回傳 404。
-
-## 延伸講義
-
-> 原始範例保留匯出時的內容。請用假值比對，切勿把真實金鑰（Key）放進原始前端。原始說明中的 `.env.local` 需在本機副本自行建立。
-
-以下講義可獨立操作。先看各自的起始檔和套件設定。凡是以 `cd 課程教材/` 開頭的指令，都從儲存庫根目錄執行。
-
-### [04 - BFF 與 Express 代理](04-BFF與Express代理/主題.md)
-
-- [範例0-建立專案](04-BFF與Express代理/範例0-建立專案.md)
-- [範例1-建立Express基礎後端](04-BFF與Express代理/範例1-建立Express基礎後端.md)
-- [範例2-串接GeminiAPI與保護金鑰](04-BFF與Express代理/範例2-串接GeminiAPI與保護金鑰.md)
-- [範例3-設定Vite代理與前端介面實作](04-BFF與Express代理/範例3-設定Vite代理與前端介面實作.md)
-- [範例4-編譯整合與雲端部署準備](04-BFF與Express代理/範例4-編譯整合與雲端部署準備.md)
-
-### [將 Google AI Studio 單純 React 專案轉為 BFF 模式 (Express API Proxy)](BFF+Express_API_proxy/README.md)
-
-- [專案目錄｜ai_studio_專案來源/gemini-一句話問答](BFF+Express_API_proxy/ai_studio_專案來源/gemini-一句話問答)
-- [專案目錄｜轉換為BFF架構的專案/轉換為BBF的專案](BFF+Express_API_proxy/轉換為BFF架構的專案/轉換為BBF的專案)
-
-## 課堂練習（三選一）
-
-提示詞請連同本章情境傳給工具，只在副本練習，保留已通過的功能。
-
-| 情境 | 功能與提示詞 | 完成標準 |
-| --- | --- | --- |
-| 客服查價 | 請只改後端，加入價格上限並驗證整數。 | 上限 50 只回紅茶，負數回 400。 |
-| 同事想知道服務是否啟動 | 請新增 GET /health，只回傳服務狀態。 | 回應沒有環境變數和檔案路徑。 |
-| 前端要處理斷線 | 請在獨立查價區加入重試按鈕。 | 停掉後端有錯誤提示，重啟後可重試。 |
-
-## 自我檢核
-
-- [ ] 我能說明「讓兩個服務分工」的資料從哪裡來，結果要到哪裡看。
-- [ ] 我已測過正常與失敗情境，能說明如何復原練習副本。
-
-[上一條｜設計商品應用程式介面（API）](../A-伺服器端與API/README.md) · [下一條｜用人工智慧（AI）撰寫商品介紹](../C-AI應用整合/README.md)
+[上一條｜選修 A](../A-伺服器端與API/README.md) · [返回選修總覽](../README.md) · [下一條｜選修 C](../C-AI應用整合/README.md)

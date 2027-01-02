@@ -1,47 +1,56 @@
-# 範例 1：認識 tsconfig.json
+# 範例 1｜認識 tsconfig
 
-## 目標
+請 AI 修正型別錯誤時，它有時會偷偷把檢查關掉。紅線消失了，問題卻還在。本章教你看出來。
 
-了解 TypeScript 設定檔的關鍵欄位。
+**開始前要有**　第 3 階段作品，先提交目前的修改。
 
----
+**本章位置**　專案根目錄的 `tsconfig*.json`
 
-## 步驟 1：開啟 tsconfig.json
+## 你要懂的 20%
 
-在專案根目錄找到 `tsconfig.json`，用編輯器開啟。
+`tsconfig.json` 像檢查人員的工作守則。不需要背，先認得四項：
 
----
+| 設定 | 意思 | 你要注意 |
+| --- | --- | --- |
+| `strict` | 嚴格檢查 | 保持 `true`，這是最重要的一項 |
+| `include` | 檢查哪些資料夾 | 沒列入的檔案不會被檢查 |
+| `noEmit` | 只檢查，不產生檔案 | Vite 負責產生，所以是 `true` |
+| `jsx` | 如何處理元件語法 | React 專案用 `react-jsx` |
 
-## 步驟 2：認識 compilerOptions
+新版 Vite 會分成幾個檔案：`tsconfig.app.json` 管畫面程式，`tsconfig.node.json` 管 `vite.config.ts` 這類在 Node.js 執行的檔案。
 
-常見設定如下：
+## 交給 AI 的 80%
 
-| 欄位 | 說明 |
-|------|------|
-| **target** | 編譯後的 JavaScript 版本，如 `ES2020` |
-| **module** | 模組系統，`ESNext` 表示使用最新 ES 模組 |
-| **strict** | 是否開啟嚴格模式（建議開啟） |
-| **jsx** | 如何處理 JSX，`react-jsx` 用於 React |
-| **noEmit** | 不輸出檔案（Vite 負責打包，TS 只做型別檢查） |
-
----
-
-## 步驟 3：認識 include 與 exclude
-
-```json
-{
-  "include": ["src"],
-  "exclude": ["node_modules"]
-}
+```text
+請閱讀這個專案的 tsconfig 檔案，用表格說明：
+每個檔案負責檢查哪些資料夾、strict 是否開啟、有沒有設定讓檢查變寬鬆。
+只使用專案裡真的存在的設定，不要補充其他選項，也不要改檔。
 ```
 
-- **include**：要納入編譯的檔案
-- **exclude**：要排除的檔案（預設會排除 node_modules）
+## 你來驗收
 
----
+| 操作 | 應看到 |
+| --- | --- |
+| 核對 AI 列出的每個設定 | 都能在檔案中找到 |
+| 在 `src` 的任一檔案暫時加上 `const price: number = '40'` | 編輯器出現紅線 |
+| 執行 `npx tsc -b --noEmit`，若專案沒有分開的設定就用 `npx tsc --noEmit` | 顯示同一個錯誤 |
+| 刪除那一行再檢查 | 沒有錯誤 |
 
-## 完成
+**不對時這樣說**　「你關閉了 strict 來消除錯誤。請還原設定，改為修正資料的型別，並說明錯誤原因。」
 
-理解 tsconfig 後，可進行 [範例 2：.ts 與 .tsx 的差異](範例2-ts與tsx的差異.md)。
+## 換你試試
 
-[返回E-前端進階](../README.md)
+看看你的專案有沒有檢查到 `vite.config.ts`。方法：在裡面暫時寫一個型別錯誤，執行檢查，再復原。
+
+## 確認你懂了
+
+AI 在出錯的那一行加上 `// @ts-ignore`，紅線就不見了。這樣算修好嗎？
+
+<details>
+<summary>看答案</summary>
+
+不算。它只是叫檢查人員略過那一行，執行時仍可能出錯。除非有清楚的理由，否則應該請 AI 修正原因。
+
+</details>
+
+[返回單元](主題.md) · [下一篇｜範例 2](範例2-ts與tsx的差異.md)

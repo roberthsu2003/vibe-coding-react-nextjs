@@ -1,27 +1,28 @@
-# 00 - HTML + CSS + Node.js + TypeScript
+# 用 tsc 執行 TypeScript
 
-## 主題說明
+Vite 平常會自動處理 TypeScript，所以你看不到過程。這個單元拿掉 Vite，親眼看一次 `.ts` 怎麼變成瀏覽器能執行的檔案。
 
-在瀏覽器仍只認得 JavaScript 的前提下，我們用 **TypeScript** 撰寫邏輯（含 **`import`／`export`**），再透過 **`tsc`** 編譯成 **ES Module** 的 `.js`，由 HTML 以 `<script type="module">` 引用。此模式**沒有** Vite 的開發伺服器與 HMR，能清楚感受：每次改 `.ts` 都要先編譯、再重新整理頁面；多檔模組時還需本機 **http** 服務，不宜只靠 `file://` 雙擊。
+**開始前要有**　完成[第 2 階段的 Node.js](../../../02-Node.js開發環境/README.md)。
 
-### 學習目標
+## 你和 AI 怎麼分工
 
-- 會用 npm 安裝 `typescript` 並執行 `tsc`，產出 **ES Module**
-- 能對照 `src/*.ts` 與輸出 `dist/*.js`，並理解 **`import` 路徑寫 `./greet.js`（對應 `greet.ts`）** 的慣例
-- 能說明為何進階專案常再導入 **bundler／建構工具**（例如 Vite）
+| 你要懂的 20% | 交給 AI 的 80% |
+| --- | --- |
+| 瀏覽器只執行 JavaScript | 寫出程式與型別 |
+| 型別錯誤在執行前就會出現 | 解釋錯誤訊息 |
+| 改了 `.ts` 要重新轉換 | 設定自動轉換 |
 
-### 本章範例
+## 學習順序
 
-1. [範例：tsc 編譯與瀏覽器載入](範例1-tsc編譯與瀏覽器.md)
+| 章節 | 類型 | 完成後你會有 |
+| --- | --- | --- |
+| [範例 1｜把 TypeScript 轉成瀏覽器能用的程式](範例1-tsc編譯與瀏覽器.md) | 核心觀念 | 親手把 TypeScript 轉成網頁能用的程式 |
 
-### 延伸閱讀
+## 進入下一個單元前
 
-- Node／npm 基礎：[00 - Node.js 與 npm](../../../02-Node.js開發環境/延伸實作/00-Node.js與npm/README.md)
-- 建構工具與開發體驗：[02 - Vite 入門](../../../03-Vite與React/延伸實作/02-Vite入門/主題.md)
-- TypeScript 專案設定：[03 - TypeScript 配置](../03-TypeScript配置/主題.md)
+- [ ] 我能說明 `src/main.ts` 和 `dist/main.js` 的關係。
+- [ ] 我知道網頁沒有更新時，先檢查有沒有重新轉換。
 
----
+接著可以學[看懂 TypeScript 設定](../03-TypeScript配置/主題.md)。
 
-[上一章：00 - Node.js 與 npm](../../../02-Node.js開發環境/延伸實作/00-Node.js與npm/README.md) | [下一章：01 - 環境建置](../../../03-Vite與React/延伸實作/01-環境建置/主題.md)
-
-[返回E-前端進階](../README.md)
+[返回選修 E](../README.md) · [下一篇｜範例 1](範例1-tsc編譯與瀏覽器.md)

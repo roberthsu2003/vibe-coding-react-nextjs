@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>存檔、修改、驗收與復原</title>
+<desc>存檔後請 AI 修改，驗收通過就再次存檔，不通過就回到上一個存檔點。</desc>
+<defs><marker id="h42596e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#42596e"/></marker><marker id="h087055" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087055"/></marker><marker id="hb32d32" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b32d32"/></marker><marker id="h713fa1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#713fa1"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">存檔、修改、驗收與復原</text>
+<rect x="44" y="150" width="230" height="110" rx="14" fill="#087055" stroke="#087055" stroke-width="2"/>
+<text x="159" y="199" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">存檔點</text>
+<text x="159" y="231" font-size="22" fill="#fff" text-anchor="middle">git commit</text>
+<path d="M274 205H336" fill="none" stroke="#42596e" stroke-width="4" marker-end="url(#h42596e)"/>
+<rect x="348" y="150" width="230" height="110" rx="14" fill="#713fa1" stroke="#713fa1" stroke-width="2"/>
+<text x="463" y="199" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">AI 修改</text>
+<text x="463" y="231" font-size="22" fill="#fff" text-anchor="middle">檔案改變</text>
+<path d="M578 205H640" fill="none" stroke="#42596e" stroke-width="4" marker-end="url(#h42596e)"/>
+<rect x="652" y="150" width="230" height="110" rx="14" fill="#155ab0" stroke="#155ab0" stroke-width="2"/>
+<text x="767" y="199" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">你來驗收</text>
+<text x="767" y="231" font-size="22" fill="#fff" text-anchor="middle">看差異、操作</text>
+<path d="M882 180H944" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<rect x="956" y="110" width="200" height="96" rx="14" fill="#087055" stroke="#087055" stroke-width="2"/>
+<text x="1056" y="152" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">通過</text>
+<text x="1056" y="184" font-size="22" fill="#fff" text-anchor="middle">再次存檔</text>
+<path d="M882 232H920V318H944" fill="none" stroke="#b32d32" stroke-width="4" marker-end="url(#hb32d32)"/>
+<rect x="956" y="270" width="200" height="96" rx="14" fill="#b32d32" stroke="#b32d32" stroke-width="2"/>
+<text x="1056" y="328" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">不通過</text>
+<path d="M1056 110V92H159V138" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<path d="M1056 366V420H159V272" fill="none" stroke="#b32d32" stroke-width="4" marker-end="url(#hb32d32)"/>
+<text x="600" y="406" font-size="25" font-weight="700" fill="#b32d32" text-anchor="middle">git restore . 回到上一個存檔點</text>
+<path d="M956 342H463V272" fill="none" stroke="#713fa1" stroke-width="4" marker-end="url(#h713fa1)"/>
+<text x="486" y="328" font-size="23" font-weight="700" fill="#713fa1">或請 AI 修正</text>
+<text x="44" y="472" font-size="24" fill="#42596e">存檔點永遠是「正常的版本」，之後才值得回來。</text>
+</svg>

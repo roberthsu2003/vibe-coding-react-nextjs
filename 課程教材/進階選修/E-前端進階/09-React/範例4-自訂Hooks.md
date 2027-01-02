@@ -1,112 +1,130 @@
-# 範例 4：自訂 Hooks
+# 範例 4｜把重複的狀態邏輯抽成 Hook
 
-## 目標
+好幾個地方都有「展開／收合」，也有好幾個地方要記住輸入內容。本章把相同的做法集中起來。
 
-將 **可重複使用的狀態邏輯**抽成 **自訂 Hook**（函式名稱以 `use` 開頭），讓多個元件共用同一份邏輯，並保持程式碼整潔。
+**開始前要有**　完成範例 6。
 
----
+**本章位置**　`src/hooks/` 與 `src/components/HooksDemo.tsx`
 
-## 前置條件
+## 你要懂的 20%
 
-- 已完成 [範例 3：Context 與狀態共享](範例3-Context與狀態共享.md)
+自訂 Hook 是名稱以 `use` 開頭的函式，裡面可以使用 `useState` 等功能。
 
----
+**共用的是做法，不是資料。** 像同一份食譜，兩個人各煮一鍋，你加鹽不會影響我的那一鍋。
 
-## 步驟 1：規則
+使用時有兩條規定：只能在元件或其他 Hook 的最上層呼叫，不能放進 `if` 或迴圈。
 
-- 自訂 Hook 是**一般函式**，內部呼叫其他 Hook（`useState`、`useEffect` 等）。
-- 名稱必須以 **`use`** 開頭（例如 `useToggle`、`useCounter`），方便辨識與遵守 [Rules of Hooks](https://react.dev/reference/rules/rules-of-hooks)。
-- **不可**在條件式、迴圈內隨機呼叫 Hook（與內建 Hook 相同規則）。
+**看懂這幾行**
 
----
+```ts
+export function useToggle(initial = false) {
+  const [on, setOn] = useState(initial)
+  const toggle = () => setOn(value => !value)
+  return { on, toggle }
+}
+```
 
-## 步驟 2：範例 `useToggle`
+- 裡面就是平常的狀態寫法，只是搬到函式裡。
+- 回傳目前的值，以及改變它的方法。
 
-```tsx
-import { useCallback, useState } from 'react'
+## 交給 AI 的 80%
+
+```text
+1. 新增 src/hooks/useToggle.ts：管理開關，回傳 on 和 toggle，可設定初始值。
+2. 新增 src/hooks/useStoredText.ts：接收名稱和初始文字，
+   從 localStorage 讀取，改變時存回，重新整理後仍保留。
+3. 新增 src/components/HooksDemo.tsx 並顯示在 App：
+   咖啡說明預設收合，紅茶說明預設展開，兩者各自開關。
+   另有一個「交班備註」輸入欄，使用 useStoredText。
+```
+
+## 你來驗收
+
+| 操作 | 應看到 |
+| --- | --- |
+| 按「咖啡說明」 | 只有咖啡展開，紅茶不受影響 |
+| 再按一次 | 咖啡收合 |
+| 在備註輸入「補牛奶」，重新整理 | 文字還在 |
+| 清空備註，重新整理 | 保持空白 |
+
+通過後提交「加入自訂 Hook」。
+
+**不對時這樣說**　「按咖啡說明時紅茶也跟著改變。請確認兩個說明各自呼叫一次 useToggle，沒有共用同一個結果。」
+
+## 換你試試
+
+請 AI 找出第 3 階段作品中適合抽成 Hook 的邏輯，說明理由。如果只有一個地方使用，就先不要抽出。
+
+## 確認你懂了
+
+兩個元件都使用 `useStoredText('shop-note')`，在其中一個輸入，另一個會立刻更新嗎？
+
+<details>
+<summary>看答案</summary>
+
+不會。它們各有自己的狀態，只在重新整理時讀到相同的儲存內容。需要同步顯示時，把狀態放到共同的上層元件，或使用下一章的 Context。
+
+</details>
+
+## 卡住時對照
+
+先試著請 AI 修正，仍無法通過驗收再打開。
+
+<details>
+<summary>參考程式｜src/hooks/useToggle.ts</summary>
+
+```ts
+import { useState } from 'react'
 
 export function useToggle(initial = false) {
-  const [value, setValue] = useState(initial)
-  const toggle = useCallback(() => setValue((v) => !v), [])
-  return [value, toggle] as const
+  const [on, setOn] = useState(initial)
+  const toggle = () => setOn(value => !value)
+  return { on, toggle }
 }
 ```
 
-使用：
+</details>
 
-```tsx
-function Panel() {
-  const [open, toggle] = useToggle(false)
-  return (
-    <div>
-      <button type="button" onClick={toggle}>{open ? '關閉' : '開啟'}</button>
-      {open && <p>內容</p>}
-    </div>
-  )
-}
-```
+<details>
+<summary>參考程式｜src/hooks/useStoredText.ts</summary>
 
----
-
-## 步驟 3：範例 `useLocalStorage`（簡化版）
-
-與 `localStorage` 同步（僅在客戶端、簡化錯誤處理）：
-
-```tsx
+```ts
 import { useEffect, useState } from 'react'
 
-export function useLocalStorage(key: string, initial: string) {
-  const [value, setValue] = useState(() => {
-    try {
-      const item = window.localStorage.getItem(key)
-      return item ?? initial
-    } catch {
-      return initial
-    }
-  })
-
+export function useStoredText(key: string, initial = '') {
+  const [text, setText] = useState(() => localStorage.getItem(key) ?? initial)
   useEffect(() => {
-    try {
-      window.localStorage.setItem(key, value)
-    } catch {
-      /* ignore */
-    }
-  }, [key, value])
-
-  return [value, setValue] as const
+    localStorage.setItem(key, text)
+  }, [key, text])
+  return [text, setText] as const
 }
 ```
 
----
+</details>
 
-## 步驟 4：與 Context 搭配
+<details>
+<summary>參考程式｜src/components/HooksDemo.tsx</summary>
 
-自訂 Hook 常封裝 `useContext`，例如 `useTheme()` 內部呼叫 `useContext(ThemeContext)`，對外只暴露簡潔 API。
+```tsx
+import { useStoredText } from '../hooks/useStoredText'
+import { useToggle } from '../hooks/useToggle'
 
----
+export function HooksDemo() {
+  const coffee = useToggle()
+  const tea = useToggle(true)
+  const [note, setNote] = useStoredText('shop-note')
+  return <section>
+    <button onClick={coffee.toggle}>咖啡說明</button>
+    {coffee.on && <p>深焙無糖</p>}
+    <button onClick={tea.toggle}>紅茶說明</button>
+    {tea.on && <p>冷泡茶葉</p>}
+    <label>交班備註
+      <input value={note} onChange={e => setNote(e.target.value)} />
+    </label>
+  </section>
+}
+```
 
-## 重點整理
+</details>
 
-| 概念 | 說明 |
-|------|------|
-| `useXxx` | 把邏輯抽成函式，多元件共用 |
-| `as const` | 讓回傳的 tuple 型別更精確（選用） |
-
----
-
-## 小練習
-
-1. 實作 `useCounter(step: number)`，回傳 `[count, inc, dec, reset]`。
-2. 將範例 3 的 `useTheme` 獨立成 `hooks/useTheme.ts` 並在兩個元件中使用。
-
----
-
-## 完成
-
-繼續 [範例 5：表單與受控元件進階](範例5-表單與受控元件進階.md)。
-
----
-
-[上一範例：範例 3 - Context 與狀態共享](範例3-Context與狀態共享.md) | [下一範例：範例 5 - 表單與受控元件進階](範例5-表單與受控元件進階.md)
-
-[返回E-前端進階](../README.md)
+[上一篇｜範例 6](範例6-children與組合模式.md) · [返回單元](主題.md) · [下一篇｜範例 3](範例3-Context與狀態共享.md)

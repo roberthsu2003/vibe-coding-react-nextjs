@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>從 shop 出發找到 brief.txt</title>
+<desc>資料夾樹狀圖，shop 內有 notes，notes 內有 brief.txt 與 menu.txt。</desc>
+<defs><marker id="h087055" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#087055"/></marker><marker id="hb9c6d2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b9c6d2"/></marker><marker id="h155ab0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#155ab0"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">從 shop 出發找到 brief.txt</text>
+<rect x="44" y="180" width="210" height="84" rx="14" fill="#153356" stroke="#153356" stroke-width="2"/>
+<text x="149" y="216" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">shop</text>
+<text x="149" y="248" font-size="22" fill="#fff" text-anchor="middle">你在這裡</text>
+<path d="M254 222H352" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<rect x="364" y="180" width="210" height="84" rx="14" fill="#153356" stroke="#153356" stroke-width="2"/>
+<text x="469" y="232" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">notes</text>
+<path d="M574 222H630V294H694" fill="none" stroke="#b9c6d2" stroke-width="4" marker-end="url(#hb9c6d2)"/>
+<path d="M574 222H630V150H694" fill="none" stroke="#087055" stroke-width="4" marker-end="url(#h087055)"/>
+<rect x="706" y="108" width="260" height="84" rx="14" fill="#087055" stroke="#087055" stroke-width="2"/>
+<text x="836" y="160" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">brief.txt</text>
+<rect x="706" y="252" width="260" height="84" rx="14" fill="#f3f6f9" stroke="#42596e" stroke-width="2"/>
+<text x="836" y="304" font-size="26" font-weight="700" fill="#42596e" text-anchor="middle">menu.txt</text>
+<text x="44" y="384" font-size="26" font-weight="700" fill="#102d48">相對路徑：</text>
+<text x="180" y="384" font-size="28" font-weight="700" fill="#087055" font-family="ui-monospace, Menlo, Consolas, 'Noto Sans TC', 'PingFang TC', monospace" xml:space="preserve">notes/brief.txt</text>
+<text x="470" y="384" font-size="25" fill="#42596e">進入 notes，找到 brief.txt</text>
+<path d="M469 172V122H149V170" fill="none" stroke="#155ab0" stroke-width="4" stroke-dasharray="10 8" marker-end="url(#h155ab0)"/>
+<text x="309" y="110" font-size="24" font-weight="700" fill="#155ab0" text-anchor="middle">../ 回到上一層</text>
+</svg>

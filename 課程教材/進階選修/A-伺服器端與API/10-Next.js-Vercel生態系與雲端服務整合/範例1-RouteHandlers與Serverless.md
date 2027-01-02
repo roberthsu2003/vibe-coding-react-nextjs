@@ -1,378 +1,181 @@
-# 第 5 階段｜用路由處理函式（Route Handlers）建立留言介面
+# 範例 1｜用 Route Handler 做留言 API
 
-[課程總覽](../../../../README.md) › 伺服器端與資料庫 › 留言介面
+顧客想留下「少冰」、「加蛋」等意見。本章做出能讀取也能新增的 API，並接上畫面。
 
-第 4 階段的表單直接呼叫伺服器動作（Server Action）。現在另一個程式也想新增和查詢留言，你要提供一個雙方都能呼叫的應用程式介面（API）。
+**開始前要有**　[單元首頁](主題.md)建立好的 `cloud-features`，正在執行 `npm run dev`。
 
-- **開始前要有**　會啟動 Next.js 網站。請另建 `cloud-features`，保留已上線的型錄。
-- **完成標準**　送出內容取得 `201`，漏填 `text` 得到 `400`。這裡先用記憶體測試，重新啟動後資料可能消失，下一單元才練習資料庫（Database）。
+**本章位置**　`src/app/api/` 與 `src/app/message-board/page.tsx`
 
-## 目標
+## 你要懂的 20%
 
-理解 Next.js 16 App Router 中的 **Route Handlers** 是什麼，以及它們部署到 Vercel 後如何自動成為 **Serverless Functions**。
+部署到 Vercel 後，每個 `route.ts` 會成為一個函式（Function）：有人呼叫才執行，不必自己管理一台主機。這種方式稱為無伺服器（Serverless），伺服器仍然存在，只是由平台負責。
 
-完成本範例後，你將能夠：
-1. 在 App Router 中建立 GET 和 POST 的 API 端點
-2. 使用 Web 標準的 `Request` / `Response` 介面（而非 Node.js 的 `IncomingMessage`）
-3. 理解「一個 route.ts 檔案 = 一個 Serverless Function」的對應關係
+因為它隨時可能重新啟動或同時開好幾份，**寫在程式變數裡的資料會消失**。本章先用變數練習，後面的範例再換成真正的儲存服務。
 
----
+**看懂這幾行**
 
-## 背景知識：Route Handlers 是什麼？
+```ts
+export async function POST(request: Request) {
+  const body = await request.json().catch(() => null)
+  …
+  return Response.json(message, { status: 201 })
+}
+```
 
-在 Next.js 的 App Router 中，**Route Handlers** 是你撰寫後端 API 的方式。
-只要在 `src/app/` 目錄下建立 `route.ts` 檔案，Next.js 就會把它當成 HTTP 端點。
+- 函式名稱 `GET`、`POST` 就是它接受的方法。
+- `request.json()` 讀取對方送來的內容。對方可能送來壞掉的格式，所以要準備 `.catch`。
+- 201 表示「已經新增」。
 
-| 路徑 | 用途或類型 |
+## 交給 AI 的 80%
+
+### 第一輪｜先做 API
+
+```text
+在 src/app 新增兩個 Route Handler：
+1. api/hello：GET 回傳一句問候的 JSON。
+2. api/messages：GET 回傳全部留言，POST 接收 { text } 並新增。
+留言先存在模組變數裡，並用註解說明重新啟動會消失。
+text 去除空白後要是 1 到 200 字，否則回傳 400 和中文訊息。
+JSON 格式錯誤也要回傳 400，不可以變成 500。新增成功回傳 201。
+```
+
+## 你來驗收
+
+| 操作 | 應看到 |
 | --- | --- |
-| `src/app/` | 資料夾 |
-| `src/app/page.tsx` | 頁面（回傳 HTML） |
-| `src/app/api/` | 資料夾 |
-| `src/app/api/hello/` | 資料夾 |
-| `src/app/api/hello/route.ts` | Route Handler（回傳 JSON、處理請求） |
+| 開啟 `/api/hello` | 一句問候 |
+| 開啟 `/api/messages` | `messages` 是空陣列 |
+| 用 Postman 以 `POST` 送出 `{"text":"少冰"}` | 201，編號 1 |
+| 用 Postman 送出 `{"text":"  "}` | 400 和中文訊息 |
 
-### 與舊版 Pages Router 的差異
+通過後提交「新增留言 API」。
 
-| 特性 | Pages Router (`pages/api/*.ts`) | App Router (`app/api/*/route.ts`) |
-|------|-------------------------------|-----------------------------------|
-| Request 物件 | Node.js `IncomingMessage` | Web 標準 `Request` |
-| Response 方式 | `res.json()`, `res.send()` | `return Response.json()` |
-| HTTP 方法 | `req.method === 'POST'` | 匯出具名函式 `export async function POST()` |
-| 執行環境 | Node.js | Node.js（預設），可切換 Edge |
+### 第二輪｜再接畫面
 
-> App Router（Next.js 新版路由架構）的 Route Handlers（路由處理函式）使用 Web 標準的 `Request` / `Response`，所以前端呼叫 API 與後端處理 API 的概念會更一致。你不用同時記一套前端 `fetch()` 寫法、另一套後端 `req` / `res` 寫法，先掌握 Web 標準這一套即可。
-
-### 先釐清：伺服器端不只 `/api`
-
-Route Handler 很適合用來建立「可被 HTTP（超文字傳輸協定）請求呼叫的 API（應用程式介面）端點」，但它不是 Next.js 中唯一的伺服器端寫法。
-
-| 寫法 | 適合情境 |
-|------|----------|
-| Server Component（伺服器元件） | 伺服器端讀資料、查資料庫、讀環境變數，然後直接產生頁面 |
-| Server Action（伺服器動作） | 表單送出、資料新增/修改/刪除，而且不想額外設計 API URL |
-| Route Handler（路由處理函式） | 前端 `fetch()`、手機 App、webhook（外部事件通知）或第三方服務需要呼叫的 API 端點 |
-
-> 所以「要保護 token（權杖）」的重點是：程式要留在伺服器端，不要送到瀏覽器。
-> 它可以在 Server Component、Server Action 或 Route Handler 中，不是只有 `/api` 才安全。
-
-### Vercel 的自動對應
-
-部署到 Vercel 後：
-
-```
-app/api/hello/route.ts      →  https://你的網域/api/hello  （一個 Serverless Function）
-app/api/messages/route.ts   →  https://你的網域/api/messages（一個 Serverless Function）
+```text
+新增 src/app/message-board/page.tsx，這是 Client Component。
+開啟時用 fetch('/api/messages') 讀取留言，並提供輸入欄和送出按鈕。
+送出成功就把新留言加到清單並清空輸入欄；失敗時顯示 API 回傳的訊息。
+網址一律用 /api/messages，不要寫 http://localhost:3000。
 ```
 
-> 檔案名稱一定要是 `route.ts`。在 App Router（Next.js 新版路由架構）中，Next.js 會用資料夾名稱決定網址路徑，用 `route.ts` 這個固定檔名辨識它是 API 端點。
+| 操作 | 應看到 |
+| --- | --- |
+| 在 `/message-board` 送出「加蛋」 | 清單多一筆，輸入欄清空 |
+| 只輸入空白再送出 | 顯示「請輸入 1 至 200 字」 |
+| 重新整理頁面 | 留言還在 |
+| 停止並重新執行 `npm run dev` | 留言消失，這是預期結果 |
 
-> **💡 為什麼這很重要？**
-> 每個 Route Handler 都是獨立的 Serverless Function：有人呼叫才啟動，用完即釋放。
-> 你不需要管理任何伺服器，也不需要設定任何路由框架——Next.js + Vercel 全部自動處理。
+通過後提交「加入留言頁」。
 
----
+**不對時這樣說**　「按下送出後網路面板顯示 400，畫面卻沒有任何提示。請先檢查 response.ok，失敗時顯示 API 回傳的 error。」
 
-## Next.js 的角色：一個工具取代三個
+## 換你試試
 
-學習 Vite + React 時，若想開發全端應用，你需要組合多個工具：
-
-| 工具 | 負責的事 |
-|------|----------|
-| Vite | 打包前端程式碼 + HMR（存檔即更新） |
-| React | UI 元件 |
-| Vercel CLI（`vercel dev`） | 本機模擬 Serverless Function |
-
-**Next.js 把這三件事全部整合進來：**
-
-```
-Next.js = React + Turbopack（含 HMR）+ 內建伺服器（含模擬 Serverless）
-```
-
-所以你只需要執行 `npm run dev`，就能同時擁有：
-- ✅ 前端打包與 HMR（由 **Turbopack** 負責，不是 Vite）
-- ✅ 本機模擬 Route Handlers（不需要安裝 Vercel CLI）
-- ✅ 部署到 Vercel 也不需要在專案裡安裝任何額外套件
-
-> **💡 HMR（Hot Module Replacement）**
-> 你修改程式碼存檔後，瀏覽器自動局部更新，不需要手動重新整理頁面。
-> Turbopack 用 Rust 實作，HMR 速度比 Vite 更快。
-
----
-
-## 步驟 1：建立本章學習用的 Next.js 專案
-
-為本章建立一個獨立的練習專案，方便你自由嘗試各項功能。
-
-```bash
-npx create-next-app@latest cloud-features --typescript --tailwind --app --src-dir --no-import-alias
-cd cloud-features
-```
+請 AI 幫每則留言加上時間。時間應該由瀏覽器送出，還是由伺服器產生？
 
 <details>
-<summary>💡 指令參數說明</summary>
+<summary>核對想法</summary>
 
-| 參數 | 說明 |
-|------|------|
-| `--typescript` | 使用 TypeScript |
-| `--tailwind` | 安裝 Tailwind CSS 4 |
-| `--app` | 使用 App Router（非 Pages Router） |
-| `--src-dir` | 原始碼放在 `src/` 目錄下 |
-| `--no-import-alias` | 不設定路徑別名（保持簡單） |
+由伺服器產生。瀏覽器送來的時間可以被任意修改，也可能因為電腦時鐘不準而出錯。
 
 </details>
 
-確認版本符合本章教材：
+## 確認你懂了
 
-```bash
-cat package.json | grep '"next"'
-# 預期看到 "next": "16.x.x"
-```
+在自己電腦上留言一直都在，部署後卻時有時無，最可能的原因是什麼？
 
----
+<details>
+<summary>看答案</summary>
 
-## 步驟 2：建立第一個 Route Handler（GET）
+留言存在函式的記憶體。平台會關閉閒置的函式，也會同時執行多份，每一份的變數各自獨立。需要保留的資料要放進資料庫或 Redis。
 
-在 `src/app/api/hello/` 目錄下建立 `route.ts`：
+</details>
 
-```bash
-mkdir -p src/app/api/hello
-```
+## 卡住時對照
 
-建立 `src/app/api/hello/route.ts`，內容如下：
+先試著請 AI 修正，仍無法通過驗收再打開。
 
-```typescript
-// src/app/api/hello/route.ts
+<details>
+<summary>參考程式｜src/app/api/messages/route.ts</summary>
 
-// Next.js 的 Route Handler：匯出具名的 HTTP 方法函式
-// GET 函式對應 HTTP GET 請求
+```ts
+type Message = { id: number; text: string }
+
+// 先放在記憶體，重新啟動就會消失。
+const messages: Message[] = []
+
 export async function GET() {
-  return Response.json({
-    message: '你好，這是我的第一個 Route Handler！',
-    timestamp: new Date().toISOString(),
-  });
-}
-```
-
-### 程式碼說明
-
-| 重點 | 說明 |
-|------|------|
-| `export async function GET()` | 匯出具名函式，函式名稱即 HTTP 方法（GET/POST/PUT/DELETE） |
-| `Response.json({...})` | 使用 Web 標準 API 回傳 JSON，**不是** `res.json()` |
-| 不需要 `export default` | Route Handlers 用具名匯出，一個檔案可以有多個 HTTP 方法 |
-
----
-
-## 步驟 3：測試 GET 端點
-
-啟動開發伺服器：
-
-```bash
-npm run dev
-```
-
-開啟瀏覽器，前往：`http://localhost:3000/api/hello`
-
-你應該看到：
-
-```json
-{
-  "message": "你好，這是我的第一個 Route Handler！",
-  "timestamp": "2025-01-15T10:30:00.000Z"
-}
-```
-
-> **✅ 成功！** 你剛才建立的 `route.ts` 就對應到 `/api/hello` 這個 URL。
-
----
-
-## 步驟 4：建立支援 GET 和 POST 的 Route Handler
-
-大多數 API 需要同時支援「讀取」（GET）和「寫入」（POST）。
-讓我們建立一個簡單的留言板 API：
-
-```bash
-mkdir -p src/app/api/messages
-```
-
-建立 `src/app/api/messages/route.ts`：
-
-```typescript
-// src/app/api/messages/route.ts
-
-// 用陣列模擬資料庫（注意：重啟伺服器後資料會消失，稍後 Upstash Redis 會解決這個問題）
-const messages: { id: number; text: string; createdAt: string }[] = [];
-let nextId = 1;
-
-// GET：取得所有留言
-export async function GET() {
-  return Response.json({ messages });
+  return Response.json({ messages })
 }
 
-// POST：新增一則留言
 export async function POST(request: Request) {
-  // 從請求的 body 解析 JSON
-  const body = await request.json();
+  const body = await request.json().catch(() => null)
+  const text = typeof body?.text === 'string' ? body.text.trim() : ''
+  if (!text || text.length > 200) {
+    return Response.json({ error: '請輸入 1 至 200 字' }, { status: 400 })
+  }
+  const message = { id: messages.length + 1, text }
+  messages.push(message)
+  return Response.json(message, { status: 201 })
+}
+```
 
-  // 驗證：確保 text 欄位存在
-  if (!body.text || typeof body.text !== 'string') {
-    return Response.json(
-      { error: '缺少 text 欄位' },
-      { status: 400 }  // 400 Bad Request
-    );
+</details>
+
+<details>
+<summary>參考程式｜src/app/message-board/page.tsx</summary>
+
+```tsx
+'use client'
+
+import { useEffect, useState, type FormEvent } from 'react'
+
+type Message = { id: number; text: string }
+
+export default function MessageBoard() {
+  const [messages, setMessages] = useState<Message[]>([])
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    fetch('/api/messages')
+      .then(r => r.json())
+      .then(data => setMessages(data.messages))
+      .catch(() => setError('讀取失敗，請重新整理'))
+  }, [])
+
+  async function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const text = new FormData(form).get('text')
+    setError('')
+    try {
+      const response = await fetch('/api/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      })
+      const data = await response.json()
+      if (!response.ok) return setError(data.error)
+      setMessages(old => [...old, data])
+      form.reset()
+    } catch {
+      setError('送出失敗，請稍後再試')
+    }
   }
 
-  // 建立新留言
-  const newMessage = {
-    id: nextId++,
-    text: body.text,
-    createdAt: new Date().toISOString(),
-  };
-
-  messages.push(newMessage);
-
-  return Response.json(newMessage, { status: 201 }); // 201 Created
+  return <main className="mx-auto max-w-md p-8">
+    <h1 className="text-2xl font-bold">顧客留言</h1>
+    <form onSubmit={send} className="my-4 flex gap-2">
+      <input name="text" aria-label="留言" className="flex-1 border p-2" />
+      <button className="bg-blue-700 px-4 text-white">送出</button>
+    </form>
+    <p role="alert" className="text-red-700">{error}</p>
+    <ul>{messages.map(m => <li key={m.id}>{m.text}</li>)}</ul>
+  </main>
 }
 ```
 
-### 程式碼說明
+</details>
 
-| 重點 | 說明 |
-|------|------|
-| `export async function POST(request: Request)` | POST 方法接收 `Request` 物件（Web 標準，型別是 `Request`） |
-| `await request.json()` | 非同步解析請求 body（Web 標準 API） |
-| `Response.json(data, { status: 201 })` | 第二個參數可設定 HTTP 狀態碼與 Headers |
-| 同一個 `route.ts` 有 GET 和 POST | 一個檔案處理同一路徑的多種 HTTP 方法 |
-
----
-
-## 步驟 5：用 curl 測試 POST 端點
-
-在另一個終端機視窗執行（保持 `npm run dev` 繼續運行）：
-
-```bash
-# 新增一則留言
-curl -X POST http://localhost:3000/api/messages \
-  -H "Content-Type: application/json" \
-  -d '{"text": "Hello, Next.js Route Handler!"}'
-```
-
-預期回應：
-
-```json
-{
-  "id": 1,
-  "text": "Hello, Next.js Route Handler!",
-  "createdAt": "2025-01-15T10:35:00.000Z"
-}
-```
-
-再用 GET 確認留言已儲存：
-
-```bash
-curl http://localhost:3000/api/messages
-```
-
-預期回應：
-
-```json
-{
-  "messages": [
-    {
-      "id": 1,
-      "text": "Hello, Next.js Route Handler!",
-      "createdAt": "2025-01-15T10:35:00.000Z"
-    }
-  ]
-}
-```
-
----
-
-## 步驟 6：從前端頁面呼叫 API
-
-在 `src/app/page.tsx` 中，用 Server Component 的方式直接呼叫 API：
-
-```typescript
-// src/app/page.tsx
-export default async function HomePage() {
-  // Server Component：直接在伺服器端 fetch，不需要 useEffect
-  const res = await fetch('http://localhost:3000/api/hello');
-  const data = await res.json();
-
-  return (
-    <main className="p-8">
-      <h1 className="text-2xl font-bold">Route Handler 測試</h1>
-      <p className="mt-4 text-gray-600">API 回應：{data.message}</p>
-      <p className="text-sm text-gray-400">時間：{data.timestamp}</p>
-    </main>
-  );
-}
-```
-
-> **💡 Server Component 的優勢**
-> 在 Server Component 中直接 `fetch` 自己的 API，這個請求在伺服器端完成，
-> 不需要 `useEffect` + `useState`，也不會佔用用戶端的頻寬。
-
----
-
-## 理解 Serverless Functions 的特性
-
-### 本機 vs 雲端：底層完全不同
-
-執行 `npm run dev` 時，**本機並沒有真正的 Serverless**。
-Next.js 啟動的是一個**持續運行的 Node.js 伺服器**，只是讓你用相同的程式碼寫法開發：
-
-| 執行位置 | 兩個請求路徑 | 首頁 |
-| --- | --- | --- |
-| 本機 | 開發伺服器處理 `/api/hello` 和 `/api/messages` | 同一個開發程序處理 `/` |
-| Vercel | 平台依部署結果把請求交給函式，執行個體可能重用 | 依資料需求預先建置或在請求時產生 |
-
-程式碼寫法完全相同，但執行機制不同：本機是「持續待命」，Vercel 是「按需啟動」。
-
----
-
-### Serverless Function 的生命週期
-
-在結束本範例前，有一件事很重要——理解 Serverless Function 的生命週期：
-
-```
-用戶請求 → 函式啟動 → 執行 → 回傳結果 → 函式休眠
-```
-
-這意味著：
-- ✅ **優點**：不請求就不消耗資源、自動擴展
-- ⚠️ **限制**：函式重啟後，**記憶體中的資料會消失**
-
-在本範例的留言板中，`messages` 陣列存在記憶體裡。
-**重新部署或函式冷啟動後，留言全部消失。**
-這就是為什麼後面需要學 Vercel Blob（存檔案）和 Upstash Redis（存資料）。
-
----
-
-## ✅ 本步驟完成確認
-
-完成後，你的目錄結構應為：
-
-| 路徑 | 用途或類型 |
-| --- | --- |
-| `cloud-features/src/` | 資料夾 |
-| `cloud-features/src/app/` | 資料夾 |
-| `cloud-features/src/app/api/` | 資料夾 |
-| `cloud-features/src/app/api/hello/` | 資料夾 |
-| `cloud-features/src/app/api/hello/route.ts` | ✅ GET 端點 |
-| `cloud-features/src/app/api/messages/` | 資料夾 |
-| `cloud-features/src/app/api/messages/route.ts` | ✅ GET + POST 端點 |
-| `cloud-features/src/app/page.tsx` | ✅ 呼叫 API 的 Server Component |
-| `cloud-features/package.json` | 檔案 |
-| `cloud-features/next.config.ts` | 檔案 |
-
-- [ ] 訪問 `http://localhost:3000/api/hello` 可看到 JSON 回應
-- [ ] 用 curl 新增留言後，GET 可取回該留言
-- [ ] `src/app/page.tsx` 顯示 API 回傳的訊息
-
----
-
-[第 5 階段下一步：登入與資料權限](../../../05-Supabase與會員系統/延伸實作/11-Supabase生態系與應用/主題.md) ｜ [選修：圖片最佳化](範例2-ImageOptimization.md)
-
-[返回A-伺服器端與API](../README.md)
+[返回單元](主題.md) · [下一篇｜範例 2](範例2-ImageOptimization.md)

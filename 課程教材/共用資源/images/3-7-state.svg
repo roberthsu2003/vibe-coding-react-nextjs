@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="background-color: #fff" font-family="system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+<title>改變 State，React 會更新畫面</title>
+<desc>點擊呼叫 setCount，State 更新，React 重新執行元件並更新畫面。</desc>
+<defs><marker id="h42596e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#42596e"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="44" y="62" font-size="36" font-weight="700" fill="#102d48">改變 State，React 會更新畫面</text>
+<rect x="44" y="120" width="300" height="110" rx="14" fill="#155ab0" stroke="#155ab0" stroke-width="2"/>
+<text x="194" y="169" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">點擊「增加」</text>
+<text x="194" y="201" font-size="22" fill="#fff" text-anchor="middle">使用者操作</text>
+<path d="M344 175H438" fill="none" stroke="#42596e" stroke-width="4" marker-end="url(#h42596e)"/>
+<rect x="450" y="120" width="300" height="110" rx="14" fill="#713fa1" stroke="#713fa1" stroke-width="2"/>
+<text x="600" y="169" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">setCount(n =&gt; n + 1)</text>
+<text x="600" y="201" font-size="22" fill="#fff" text-anchor="middle">通知 React</text>
+<path d="M750 175H844" fill="none" stroke="#42596e" stroke-width="4" marker-end="url(#h42596e)"/>
+<rect x="856" y="120" width="300" height="110" rx="14" fill="#153356" stroke="#153356" stroke-width="2"/>
+<text x="1006" y="169" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">State 更新</text>
+<text x="1006" y="201" font-size="22" fill="#fff" text-anchor="middle">count：1 → 2</text>
+<path d="M1006 230V318" fill="none" stroke="#42596e" stroke-width="4" marker-end="url(#h42596e)"/>
+<rect x="856" y="330" width="300" height="110" rx="14" fill="#153356" stroke="#153356" stroke-width="2"/>
+<text x="1006" y="379" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">React 重新執行 App</text>
+<text x="1006" y="411" font-size="22" fill="#fff" text-anchor="middle">算出 total = 120</text>
+<path d="M856 385H762" fill="none" stroke="#42596e" stroke-width="4" marker-end="url(#h42596e)"/>
+<rect x="450" y="330" width="300" height="110" rx="14" fill="#087055" stroke="#087055" stroke-width="2"/>
+<text x="600" y="379" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">畫面更新</text>
+<text x="600" y="411" font-size="22" fill="#fff" text-anchor="middle">2 杯，合計 120 元</text>
+<path d="M450 385H194V242" fill="none" stroke="#42596e" stroke-width="4" stroke-dasharray="10 8" marker-end="url(#h42596e)"/>
+<text x="214" y="350" font-size="22" fill="#42596e">等待下一次操作</text>
+<text x="44" y="476" font-size="24" font-weight="700" fill="#b32d32">直接寫 count = 2，React 不會知道資料改變了。</text>
+</svg>

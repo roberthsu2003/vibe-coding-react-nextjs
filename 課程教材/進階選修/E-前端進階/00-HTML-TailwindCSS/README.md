@@ -1,37 +1,30 @@
-# 00 - HTML + Tailwind CSS 入門
+# Tailwind CSS 入門
 
-## 主題說明
+AI 產生的網頁常出現 `p-6 rounded-xl bg-white` 這一長串。這個單元教你看懂它，並能指揮 AI 調整。
 
-**Tailwind CSS** 是 **utility-first** 的樣式框架：你在 HTML 上直接加上許多小型 class（例如 `p-4`、`text-center`、`bg-slate-100`），由框架產生對應 CSS，不必先寫一大份自訂樣式表。本單元假設你已讀過 [00 - HTML 與 CSS](../../../01-網頁基礎/延伸實作/00-HTML-CSS/README.md)（或具同等基礎），並以 **官方 Play CDN** 在單一 HTML 檔內體驗 Tailwind——**不涉及** npm、PostCSS 或正式建置流程（那些會在 [02 - Vite 入門](../../../03-Vite與React/延伸實作/02-Vite入門/主題.md) 等章節出現）。
+**開始前要有**　完成[第 1 階段的 CSS](../../../01-網頁基礎/README.md)，知道內距、外距和手機版面。
 
-### 學習目標
+## 你和 AI 怎麼分工
 
-完成本單元後，你將能夠：
+| 你要懂的 20% | 交給 AI 的 80% |
+| --- | --- |
+| 類別名稱的組成規則 | 寫出整張卡片的樣式 |
+| `md:` 代表哪一種螢幕 | 調整顏色、間距和排列 |
+| CDN 版本只適合練習 | 在正式專案安裝設定 |
 
-- ✅ 說明 utility-first 與「在 HTML 上堆疊 class」的開發感受
-- ✅ 使用 Play CDN 載入 Tailwind，並辨識幾組常用 utility（間距、字級、顏色、Flex 簡單排版）
-- ✅ 知道 CDN 方式適合學習與原型，正式專案通常改走建置流程
+## 學習順序
 
-## 學習資源
+| 章節 | 類型 | 完成後你會有 |
+| --- | --- | --- |
+| [範例 1｜用 Tailwind 做商品卡片](範例1-Tailwind-CDN入門.md) | 核心觀念 | 一張會隨螢幕改變的商品卡片 |
 
-- [Tailwind CSS 官方網站](https://tailwindcss.com/)
+## 進入下一個單元前
 
-- [Tailwind CSS Play CDN](https://tailwindcss.com/docs/installation/play-cdn)
+- [ ] 我能說出 `p-4`、`mt-4`、`md:flex` 各做什麼。
+- [ ] 我能請 AI 只改間距，不動其他樣式。
 
-- [Awesome Tailwindcss](https://github.com/aniftyco/awesome-tailwindcss)
+## 參考資料
 
-- [Tailwind components css](https://tailwindcss.com/plus/ui-blocks#product-marketing)
+- [Tailwind CSS 官方文件](https://tailwindcss.com/docs)
 
-
-
-### 本章範例
-
-| 範例 | 說明 |
-|------|------|
-| [範例 1：Tailwind Play CDN 入門](範例1-Tailwind-CDN入門.md) | 單一 `index.html`、CDN 引入、用 utility 做一個簡單版面 |
-
----
-
-**上一章**：[00 - HTML 與 CSS](../../../01-網頁基礎/延伸實作/00-HTML-CSS/README.md) | **下一章**：[00 - HTML + CSS + JavaScript](../../../01-網頁基礎/延伸實作/00-HTML-CSS-JavaScript/README.md) | **跳至**：[02 - Vite 入門](../../../03-Vite與React/延伸實作/02-Vite入門/主題.md)
-
-[返回E-前端進階](../README.md)
+[返回選修 E](../README.md) · [下一篇｜範例 1](範例1-Tailwind-CDN入門.md)
